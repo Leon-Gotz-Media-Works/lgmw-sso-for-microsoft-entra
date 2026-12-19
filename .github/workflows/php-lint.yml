@@ -1,0 +1,80 @@
+name: PHP lint
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: php-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PHP 8.0 to 8.5
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.0'
+          coverage: none
+          tools: none
+      - name: PHP 8.0
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.1'
+          coverage: none
+          tools: none
+      - name: PHP 8.1
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: none
+      - name: PHP 8.2
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+      - name: PHP 8.3
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: none
+      - name: PHP 8.4
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh
+
+      - uses: shivammathur/setup-php@v2
+        if: ${{ !cancelled() }}
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: none
+      - name: PHP 8.5
+        if: ${{ !cancelled() }}
+        run: bash .github/php-lint.sh

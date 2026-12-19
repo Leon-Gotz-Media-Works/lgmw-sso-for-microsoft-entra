@@ -1,0 +1,66 @@
+=== LGMW SSO for Microsoft Entra ID ===
+Contributors: goetzvb
+Tags: sso, microsoft, entra id, azure ad, login
+Requires at least: 6.4
+Tested up to: 7.2
+Requires PHP: 8.0
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Sign in to WordPress with Microsoft Entra ID. Accounts are linked by object ID, roles can follow Entra groups.
+
+== Description ==
+
+Adds a "Sign in with Microsoft" button to the WordPress login page. Uses OpenID Connect (authorization code flow with PKCE) against a single Microsoft Entra tenant.
+
+* Accounts are linked by the user's object ID and tenant ID, not by e-mail address.
+* Optional: create accounts on first sign-in.
+* Optional: roles from Entra groups, checked on every sign-in. Works without Entra ID P1 and without a groups claim in the token.
+* Optional: linked accounts may only sign in with Microsoft. Administrators and protected emergency accounts keep their password.
+* Transition mode for moving from another SSO plugin: until a date you choose, existing accounts are linked once by e-mail address.
+* Single sites and multisite networks (one app registration for the whole network).
+* The client secret is stored encrypted, or set as a constant in wp-config.php.
+
+Not included: personal Microsoft accounts, more than one tenant, SAML, user provisioning.
+
+== External services ==
+
+This plugin connects to Microsoft to sign people in. Nothing is sent before someone clicks the sign-in button or an administrator searches for groups.
+
+* login.microsoftonline.com: the browser is sent to Microsoft to sign in. The site exchanges the returned code for tokens and downloads Microsoft's public signing keys. Sent: the app's client ID and secret, the redirect address of the site, the one-time code.
+* graph.microsoft.com: if groups are configured, the site asks which of these groups the signing-in user belongs to (only the configured group IDs are sent). On the settings page, administrators can search groups by name.
+
+Microsoft services agreement: https://www.microsoft.com/servicesagreement
+Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
+
+The plugin stores per user: Microsoft object ID, tenant ID and the time of linking. The log keeps time, event, user ID and a short code for 90 days, without names, e-mail addresses or tokens.
+
+== Installation ==
+
+1. Install and activate the plugin (network-activate on multisite).
+2. In the Microsoft Entra admin center, create an app registration: "Accounts in this organizational directory only", platform "Web", redirect URI as shown on the plugin's settings page.
+3. Create a client secret.
+4. Enter tenant ID, client ID and secret under Settings > Microsoft Entra ID (on multisite: Network Admin > Settings > Microsoft Entra ID).
+5. Switch sign-in on for the site.
+
+For group search on the settings page, add the delegated Microsoft Graph permission GroupMember.Read.All and grant admin consent. Signing in and checking groups only needs User.Read.
+
+== Frequently Asked Questions ==
+
+= How are Microsoft accounts matched to WordPress users? =
+
+By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page, an administrator turns on account creation, or the transition mode links existing accounts once by e-mail.
+
+= Can I lock myself out? =
+
+Administrators and accounts marked as protected can always use their password. Roles of protected accounts are never changed.
+
+= What happens if Microsoft cannot be reached? =
+
+Sign-in with Microsoft fails with a message. If groups are configured and cannot be checked, sign-in is refused rather than guessing a role.
+
+== Changelog ==
+
+= 0.1.0 =
+* First version.

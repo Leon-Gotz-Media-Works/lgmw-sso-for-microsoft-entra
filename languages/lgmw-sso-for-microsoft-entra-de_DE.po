@@ -1,0 +1,353 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: LGMW SSO for Microsoft Entra ID\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Sign in to WordPress with Microsoft Entra ID (OpenID Connect). Links accounts by object ID, optional roles from Entra groups, works on single sites and multisite networks."
+msgstr "Anmeldung an WordPress mit Microsoft Entra ID (OpenID Connect). Verknüpft Konten über die Objekt-ID, Rollen optional aus Entra-Gruppen, für Einzelseiten und Multisite-Netzwerke."
+
+msgid "Microsoft Entra ID"
+msgstr "Microsoft Entra ID"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "The app registration applies to all sites in the network. Each site switches sign-in on and sets up groups and roles under Settings > Microsoft Entra ID."
+msgstr "Die App-Registrierung gilt für alle Websites im Netzwerk. Jede Website schaltet die Anmeldung selbst ein und legt Gruppen und Rollen unter Einstellungen > Microsoft Entra ID fest."
+
+msgid "Redirect URIs"
+msgstr "Umleitungs-URIs"
+
+msgid "Add the address of every site that should offer Microsoft sign-in to the app registration (Authentication > Web > Redirect URIs)."
+msgstr "Tragen Sie die Adresse jeder Website, die die Microsoft-Anmeldung anbieten soll, in der App-Registrierung ein (Authentifizierung > Web > Umleitungs-URIs)."
+
+msgid "Sign-in on this site"
+msgstr "Anmeldung auf dieser Website"
+
+msgid "Microsoft sign-in"
+msgstr "Microsoft-Anmeldung"
+
+msgid "Show the \"Sign in with Microsoft\" button on the login page"
+msgstr "Schaltfläche „Mit Microsoft anmelden“ auf der Anmeldeseite anzeigen"
+
+msgid "New accounts"
+msgstr "Neue Konten"
+
+msgid "Create an account on first sign-in if none is linked yet"
+msgstr "Bei der ersten Anmeldung ein Konto anlegen, wenn noch keines verknüpft ist"
+
+msgid "Default role"
+msgstr "Standardrolle"
+
+msgid "For new accounts, and for people in none of the groups below if that is allowed."
+msgstr "Für neue Konten und für Personen, die in keiner der Gruppen unten sind, sofern das erlaubt ist."
+
+msgid "Password sign-in"
+msgstr "Anmeldung mit Passwort"
+
+msgid "Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)"
+msgstr "Verknüpfte Konten müssen sich mit Microsoft anmelden (gilt nicht für Administratoren und geschützte Konten)"
+
+msgid "Transition until"
+msgstr "Übergang bis"
+
+msgid "Until this date, an existing account is linked once if its e-mail address equals the Microsoft user name. Not for administrators. Leave empty to switch off."
+msgstr "Bis zu diesem Datum wird ein bestehendes Konto einmalig verknüpft, wenn seine E-Mail-Adresse dem Microsoft-Benutzernamen entspricht. Gilt nicht für Administratoren. Leer lassen zum Ausschalten."
+
+msgid "Roles from Entra groups"
+msgstr "Rollen aus Entra-Gruppen"
+
+msgid "The role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles are not changed."
+msgstr "Die Rolle wird bei jeder Anmeldung geprüft. Die erste passende Zeile gilt, setzen Sie die Gruppe mit den meisten Rechten also nach oben. Ohne Zeilen werden Rollen nicht verändert."
+
+msgid "Order"
+msgstr "Reihenfolge"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "No groups yet."
+msgstr "Noch keine Gruppen."
+
+msgid "Search results"
+msgstr "Suchergebnisse"
+
+msgid "The groups could not be loaded. The app may need the permission GroupMember.Read.All with admin consent."
+msgstr "Die Gruppen konnten nicht geladen werden. Möglicherweise fehlt der App die Berechtigung GroupMember.Read.All mit Administratorzustimmung."
+
+msgid "No groups found."
+msgstr "Keine Gruppen gefunden."
+
+msgid "Add"
+msgstr "Hinzufügen"
+
+msgid "Add a group by ID"
+msgstr "Gruppe über die ID hinzufügen"
+
+msgid "Object ID of the group"
+msgstr "Objekt-ID der Gruppe"
+
+msgid "Name (for you)"
+msgstr "Bezeichnung (für Sie)"
+
+msgid "Name"
+msgstr "Bezeichnung"
+
+msgid "In no group"
+msgstr "In keiner Gruppe"
+
+msgid "Give the default role"
+msgstr "Standardrolle vergeben"
+
+msgid "Refuse sign-in"
+msgstr "Anmeldung ablehnen"
+
+msgid "Administrators"
+msgstr "Administratoren"
+
+msgid "Allow groups to grant and remove the Administrator role"
+msgstr "Gruppen dürfen die Rolle Administrator vergeben und entziehen"
+
+msgid "Protected accounts"
+msgstr "Geschützte Konten"
+
+msgid "Roles of these accounts are never changed and they can always use their password. Keep at least one emergency administrator here."
+msgstr "Die Rollen dieser Konten werden nie verändert, und sie können sich immer mit Passwort anmelden. Halten Sie hier mindestens einen Notfall-Administrator vor."
+
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+msgid "Find groups at Microsoft"
+msgstr "Gruppen bei Microsoft suchen"
+
+msgid "Group name"
+msgstr "Gruppenname"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "You will be asked to sign in with Microsoft. Your account needs to be allowed to read groups (permission GroupMember.Read.All, approved once by an Entra administrator)."
+msgstr "Sie werden gebeten, sich bei Microsoft anzumelden. Ihr Konto muss Gruppen lesen dürfen (Berechtigung GroupMember.Read.All, einmalig von einem Entra-Administrator bestätigt)."
+
+msgid "Available once the app registration is filled in."
+msgstr "Verfügbar, sobald die App-Registrierung eingetragen ist."
+
+msgid "Tenant and client ID entered"
+msgstr "Mandanten-ID und Client-ID eingetragen"
+
+msgid "Client secret stored"
+msgstr "Geheimer Clientschlüssel hinterlegt"
+
+msgid "Sign-in switched on for this site"
+msgstr "Anmeldung für diese Website eingeschaltet"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Redirect URI of this site:"
+msgstr "Umleitungs-URI dieser Website:"
+
+msgid "Transition mode is on until %s."
+msgstr "Der Übergangsmodus ist bis %s eingeschaltet."
+
+msgid "App registration"
+msgstr "App-Registrierung"
+
+msgid "From the app registration in the Microsoft Entra admin center. Supported account types: accounts in this organizational directory only."
+msgstr "Aus der App-Registrierung im Microsoft Entra Admin Center. Unterstützte Kontotypen: nur Konten in diesem Organisationsverzeichnis."
+
+msgid "Directory (tenant) ID"
+msgstr "Verzeichnis-ID (Mandant)"
+
+msgid "Application (client) ID"
+msgstr "Anwendungs-ID (Client)"
+
+msgid "Client secret"
+msgstr "Geheimer Clientschlüssel"
+
+msgid "Set in wp-config.php (LGMW_SSO_CLIENT_SECRET)."
+msgstr "In der wp-config.php festgelegt (LGMW_SSO_CLIENT_SECRET)."
+
+msgid "A secret is stored. Leave empty to keep it."
+msgstr "Ein Schlüssel ist hinterlegt. Leer lassen, um ihn zu behalten."
+
+msgid "Delete stored secret"
+msgstr "Hinterlegten Schlüssel löschen"
+
+msgid "The stored secret can no longer be read, probably because the security keys (salts) of this site were changed. Please enter it again."
+msgstr "Der hinterlegte Schlüssel lässt sich nicht mehr lesen, vermutlich weil die Sicherheitsschlüssel (Salts) der Website geändert wurden. Bitte tragen Sie ihn erneut ein."
+
+msgid "Stored encrypted. If the security keys (salts) in wp-config.php are changed, the secret has to be entered again. Microsoft secrets expire: note the expiry date."
+msgstr "Wird verschlüsselt gespeichert. Werden die Sicherheitsschlüssel (Salts) in der wp-config.php geändert, muss der Schlüssel neu eingetragen werden. Schlüssel von Microsoft laufen ab: Notieren Sie sich das Ablaufdatum."
+
+msgid "Button text"
+msgstr "Text der Schaltfläche"
+
+msgid "Sign in with Microsoft"
+msgstr "Mit Microsoft anmelden"
+
+msgid "Account selection"
+msgstr "Kontoauswahl"
+
+msgid "Always let people choose the Microsoft account"
+msgstr "Immer die Auswahl des Microsoft-Kontos anbieten"
+
+msgid "Save app registration"
+msgstr "App-Registrierung speichern"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "No entries yet."
+msgstr "Noch keine Einträge."
+
+msgid "Last 50 of up to 300 entries, kept for 90 days."
+msgstr "Die letzten 50 von höchstens 300 Einträgen, aufbewahrt 90 Tage."
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Some entries were not valid IDs and were not saved."
+msgstr "Einige Einträge waren keine gültigen IDs und wurden nicht gespeichert."
+
+msgid "You are not allowed to do this."
+msgstr "Dazu sind Sie nicht berechtigt."
+
+msgid "%d account is linked to Microsoft."
+msgid_plural "%d accounts are linked to Microsoft."
+msgstr[0] "%d Konto ist mit Microsoft verknüpft."
+msgstr[1] "%d Konten sind mit Microsoft verknüpft."
+
+msgid "Signed in"
+msgstr "Angemeldet"
+
+msgid "Account linked"
+msgstr "Konto verknüpft"
+
+msgid "Account linked by e-mail (transition)"
+msgstr "Konto über E-Mail verknüpft (Übergang)"
+
+msgid "Link removed"
+msgstr "Verknüpfung gelöst"
+
+msgid "Account created"
+msgstr "Konto angelegt"
+
+msgid "Added to site"
+msgstr "Zur Website hinzugefügt"
+
+msgid "Role changed"
+msgstr "Rolle geändert"
+
+msgid "Sign-in refused"
+msgstr "Anmeldung abgelehnt"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Settings changed"
+msgstr "Einstellungen geändert"
+
+msgid "or with password"
+msgstr "oder mit Passwort"
+
+msgid "Sign-in with Microsoft is not set up on this site."
+msgstr "Die Anmeldung mit Microsoft ist auf dieser Website nicht eingerichtet."
+
+msgid "The sign-in took too long or was started in another window. Please try again."
+msgstr "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Fenster begonnen. Bitte versuchen Sie es erneut."
+
+msgid "The sign-in with Microsoft was cancelled."
+msgstr "Die Anmeldung mit Microsoft wurde abgebrochen."
+
+msgid "Microsoft asks for an administrator to approve this app first. Please contact your administrator."
+msgstr "Microsoft verlangt, dass zuerst ein Administrator diese App freigibt. Bitte wenden Sie sich an Ihre Administration."
+
+msgid "Too many failed attempts. Please wait a few minutes."
+msgstr "Zu viele fehlgeschlagene Versuche. Bitte warten Sie einige Minuten."
+
+msgid "Microsoft could not be reached. Please try again later."
+msgstr "Microsoft ist nicht erreichbar. Bitte versuchen Sie es später erneut."
+
+msgid "Your Microsoft account is not linked to an account on this site. Please contact your administrator."
+msgstr "Ihr Microsoft-Konto ist mit keinem Konto auf dieser Website verknüpft. Bitte wenden Sie sich an Ihre Administration."
+
+msgid "There is already an account with your e-mail address. An administrator has to link it to your Microsoft account."
+msgstr "Es gibt bereits ein Konto mit Ihrer E-Mail-Adresse. Die Administration muss es mit Ihrem Microsoft-Konto verknüpfen."
+
+msgid "Your Microsoft account has no access to this site."
+msgstr "Ihr Microsoft-Konto hat keinen Zugang zu dieser Website."
+
+msgid "Your account has no access to this site."
+msgstr "Ihr Konto hat keinen Zugang zu dieser Website."
+
+msgid "Your group memberships could not be checked. Please try again later."
+msgstr "Ihre Gruppenmitgliedschaften konnten nicht geprüft werden. Bitte versuchen Sie es später erneut."
+
+msgid "Please sign in with Microsoft."
+msgstr "Bitte melden Sie sich mit Microsoft an."
+
+msgid "This Microsoft account is already linked to another user."
+msgstr "Dieses Microsoft-Konto ist bereits mit einem anderen Benutzer verknüpft."
+
+msgid "Sign-in with Microsoft failed."
+msgstr "Die Anmeldung mit Microsoft ist fehlgeschlagen."
+
+msgid "Microsoft account"
+msgstr "Microsoft-Konto"
+
+msgid "Linked."
+msgstr "Verknüpft."
+
+msgid "Since %s."
+msgstr "Seit %s."
+
+msgid "Remove link"
+msgstr "Verknüpfung lösen"
+
+msgid "Not linked."
+msgstr "Nicht verknüpft."
+
+msgid "Link with Microsoft"
+msgstr "Mit Microsoft verknüpfen"
+
+msgid "You will be asked to sign in with the Microsoft account that should belong to this user."
+msgstr "Sie werden gebeten, sich mit dem Microsoft-Konto anzumelden, das zu diesem Benutzer gehören soll."
+
+msgid "Only the person can link their own account."
+msgstr "Das Konto kann nur die Person selbst verknüpfen."
+
+msgid "Your account is now linked with Microsoft."
+msgstr "Ihr Konto ist jetzt mit Microsoft verknüpft."
+
+msgid "The link with Microsoft was removed."
+msgstr "Die Verknüpfung mit Microsoft wurde gelöst."
+
+msgid "Microsoft"
+msgstr "Microsoft"
+
+msgid "Linked"
+msgstr "Verknüpft"
+
