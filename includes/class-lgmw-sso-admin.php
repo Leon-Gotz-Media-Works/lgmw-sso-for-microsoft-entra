@@ -248,7 +248,7 @@ class LGMW_SSO_Admin {
 	}
 
 	private static function notice() {
-		if ( isset( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_GET['lgmw-sso-saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', self::TD ) . '</p></div>';
 		}
 		if ( isset( $_GET['invalid'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -286,7 +286,7 @@ class LGMW_SSO_Admin {
 		}
 		LGMW_SSO_Log::add( 'settings', get_current_user_id(), 'app' );
 
-		$args = $invalid ? array( 'updated' => 1, 'invalid' => 1 ) : array( 'updated' => 1 );
+		$args = $invalid ? array( 'lgmw-sso-saved' => 1, 'invalid' => 1 ) : array( 'lgmw-sso-saved' => 1 );
 		wp_safe_redirect( $network ? LGMW_SSO_Settings::network_page_url( $args ) : LGMW_SSO_Settings::page_url( $args ) );
 		exit;
 	}
@@ -361,7 +361,7 @@ class LGMW_SSO_Admin {
 		LGMW_SSO_Log::add( 'settings', get_current_user_id(), 'site' );
 		delete_transient( 'lgmw_sso_found_' . get_current_user_id() );
 
-		wp_safe_redirect( LGMW_SSO_Settings::page_url( $invalid ? array( 'updated' => 1, 'invalid' => 1 ) : array( 'updated' => 1 ) ) );
+		wp_safe_redirect( LGMW_SSO_Settings::page_url( $invalid ? array( 'lgmw-sso-saved' => 1, 'invalid' => 1 ) : array( 'lgmw-sso-saved' => 1 ) ) );
 		exit;
 	}
 
