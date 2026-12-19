@@ -30,6 +30,9 @@ class LGMW_SSO_Profile {
 		$own    = get_current_user_id() === (int) $user->ID;
 		$linked = LGMW_SSO_Accounts::is_linked( $user->ID );
 		$info   = get_user_meta( $user->ID, LGMW_SSO_Accounts::META_INFO, true );
+		if ( ! $linked && ! LGMW_SSO_Settings::ready() ) {
+			return; // Nothing to do here while sign-in is off; avoids a section without a button.
+		}
 
 		echo '<h2>' . esc_html__( 'Microsoft Entra ID', self::TD ) . '</h2><table class="form-table" role="presentation"><tr><th scope="row">' . esc_html__( 'Microsoft account', self::TD ) . '</th><td>';
 		if ( $linked ) {
@@ -39,6 +42,9 @@ class LGMW_SSO_Profile {
 				echo ' ' . esc_html( sprintf( __( 'Since %s.', self::TD ), wp_date( get_option( 'date_format' ), (int) $info['t'] ) ) );
 			}
 			echo '</p>';
+			if ( $own ) {
+				echo '<p class="description">' . esc_html__( 'You can sign in with the "Sign in with Microsoft" button on the login page.', self::TD ) . '</p>';
+			}
 			$url = wp_nonce_url( add_query_arg( array( 'action' => 'lgmw_sso_unlink', 'user' => $user->ID ), admin_url( 'admin-post.php' ) ), 'lgmw_sso_unlink_' . $user->ID );
 			echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Remove link', self::TD ) . '</a></p>';
 		} else {
@@ -46,9 +52,9 @@ class LGMW_SSO_Profile {
 			if ( $own && LGMW_SSO_Settings::ready() ) {
 				$url = wp_nonce_url( add_query_arg( 'action', 'lgmw_sso_link', admin_url( 'admin-post.php' ) ), 'lgmw_sso_link' );
 				echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Link with Microsoft', self::TD ) . '</a></p>';
-				echo '<p class="description">' . esc_html__( 'You will be asked to sign in with the Microsoft account that should belong to this user.', self::TD ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'You will be sent to Microsoft briefly. Sign in there with your work account; afterwards you can use the "Sign in with Microsoft" button on the login page.', self::TD ) . '</p>';
 			} elseif ( ! $own ) {
-				echo '<p class="description">' . esc_html__( 'Only the person can link their own account.', self::TD ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Only the person can link their own account: in their profile, or automatically on first sign-in while the transition is on.', self::TD ) . '</p>';
 			}
 		}
 		echo '</td></tr></table>';

@@ -29,7 +29,44 @@ class LGMW_SSO_Settings {
 			'client_id'      => '',
 			'button_text'    => '',
 			'select_account' => true,
+			'secret_expires' => '', // Y-m-d as shown in Entra, only used for the reminder
 		);
+	}
+
+	/** Days until the secret expires (negative = expired), null if no date is known. */
+	public static function secret_days_left() {
+		$d = self::app()['secret_expires'];
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) || ! self::has_secret() ) {
+			return null;
+		}
+		$today = new DateTimeImmutable( wp_date( 'Y-m-d' ) );
+		return (int) $today->diff( new DateTimeImmutable( $d ) )->format( '%r%a' );
+	}
+
+	/** Is the app registration complete (IDs and secret)? */
+	public static function app_complete() {
+		$app = self::app();
+		return self::is_guid( $app['tenant_id'] ) && self::is_guid( $app['client_id'] ) && '' !== self::secret();
+	}
+
+	/** Where the app registration is edited, or '' if the current user cannot edit it. */
+	public static function app_page_url() {
+		if ( self::network_mode() ) {
+			return current_user_can( 'manage_network_options' ) ? self::network_page_url() : '';
+		}
+		return current_user_can( 'manage_options' ) ? self::page_url() : '';
+	}
+
+	/** Redirect URIs to register: all sites in network mode, else this site. */
+	public static function all_redirect_uris() {
+		if ( ! self::network_mode() ) {
+			return array( self::redirect_uri() );
+		}
+		$out = array();
+		foreach ( get_sites( array( 'number' => 200, 'deleted' => 0, 'archived' => 0 ) ) as $site ) {
+			$out[] = get_site_url( $site->blog_id, 'wp-login.php?action=lgmw-sso', 'login' );
+		}
+		return $out;
 	}
 
 	public static function app() {
@@ -79,8 +116,7 @@ class LGMW_SSO_Settings {
 
 	/** Configured and switched on for the current site. */
 	public static function ready() {
-		$app = self::app();
-		return self::site()['enabled'] && self::is_guid( $app['tenant_id'] ) && self::is_guid( $app['client_id'] ) && '' !== self::secret();
+		return self::site()['enabled'] && self::app_complete();
 	}
 
 	public static function transition_active() {

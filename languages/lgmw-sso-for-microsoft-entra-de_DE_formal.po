@@ -16,14 +16,8 @@ msgstr "Microsoft Entra ID"
 msgid "Settings"
 msgstr "Einstellungen"
 
-msgid "The app registration applies to all sites in the network. Each site switches sign-in on and sets up groups and roles under Settings > Microsoft Entra ID."
-msgstr "Die App-Registrierung gilt für alle Websites im Netzwerk. Jede Website schaltet die Anmeldung selbst ein und legt Gruppen und Rollen unter Einstellungen > Microsoft Entra ID fest."
-
 msgid "Redirect URIs"
 msgstr "Umleitungs-URIs"
-
-msgid "Add the address of every site that should offer Microsoft sign-in to the app registration (Authentication > Web > Redirect URIs)."
-msgstr "Tragen Sie die Adresse jeder Website, die die Microsoft-Anmeldung anbieten soll, in der App-Registrierung ein (Authentifizierung > Web > Umleitungs-URIs)."
 
 msgid "Sign-in on this site"
 msgstr "Anmeldung auf dieser Website"
@@ -55,14 +49,8 @@ msgstr "Verknüpfte Konten müssen sich mit Microsoft anmelden (gilt nicht für 
 msgid "Transition until"
 msgstr "Übergang bis"
 
-msgid "Until this date, an existing account is linked once if its e-mail address equals the Microsoft user name. Not for administrators. Leave empty to switch off."
-msgstr "Bis zu diesem Datum wird ein bestehendes Konto einmalig verknüpft, wenn seine E-Mail-Adresse dem Microsoft-Benutzernamen entspricht. Gilt nicht für Administratoren. Leer lassen zum Ausschalten."
-
 msgid "Roles from Entra groups"
 msgstr "Rollen aus Entra-Gruppen"
-
-msgid "The role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles are not changed."
-msgstr "Die Rolle wird bei jeder Anmeldung geprüft. Die erste passende Zeile gilt, setzen Sie die Gruppe mit den meisten Rechten also nach oben. Ohne Zeilen werden Rollen nicht verändert."
 
 msgid "Order"
 msgstr "Reihenfolge"
@@ -76,23 +64,11 @@ msgstr "Rolle"
 msgid "Remove"
 msgstr "Entfernen"
 
-msgid "No groups yet."
-msgstr "Noch keine Gruppen."
-
 msgid "Search results"
 msgstr "Suchergebnisse"
 
-msgid "The groups could not be loaded. The app may need the permission GroupMember.Read.All with admin consent."
-msgstr "Die Gruppen konnten nicht geladen werden. Möglicherweise fehlt der App die Berechtigung GroupMember.Read.All mit Administratorzustimmung."
-
-msgid "No groups found."
-msgstr "Keine Gruppen gefunden."
-
 msgid "Add"
 msgstr "Hinzufügen"
-
-msgid "Add a group by ID"
-msgstr "Gruppe über die ID hinzufügen"
 
 msgid "Object ID of the group"
 msgstr "Objekt-ID der Gruppe"
@@ -127,20 +103,8 @@ msgstr "Die Rollen dieser Konten werden nie verändert, und sie können sich imm
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
-msgid "Find groups at Microsoft"
-msgstr "Gruppen bei Microsoft suchen"
-
 msgid "Group name"
 msgstr "Gruppenname"
-
-msgid "Search"
-msgstr "Suchen"
-
-msgid "You will be asked to sign in with Microsoft. Your account needs to be allowed to read groups (permission GroupMember.Read.All, approved once by an Entra administrator)."
-msgstr "Sie werden gebeten, sich bei Microsoft anzumelden. Ihr Konto muss Gruppen lesen dürfen (Berechtigung GroupMember.Read.All, einmalig von einem Entra-Administrator bestätigt)."
-
-msgid "Available once the app registration is filled in."
-msgstr "Verfügbar, sobald die App-Registrierung eingetragen ist."
 
 msgid "Tenant and client ID entered"
 msgstr "Mandanten-ID und Client-ID eingetragen"
@@ -154,17 +118,11 @@ msgstr "Anmeldung für diese Website eingeschaltet"
 msgid "Status"
 msgstr "Status"
 
-msgid "Redirect URI of this site:"
-msgstr "Umleitungs-URI dieser Website:"
-
 msgid "Transition mode is on until %s."
 msgstr "Der Übergangsmodus ist bis %s eingeschaltet."
 
 msgid "App registration"
 msgstr "App-Registrierung"
-
-msgid "From the app registration in the Microsoft Entra admin center. Supported account types: accounts in this organizational directory only."
-msgstr "Aus der App-Registrierung im Microsoft Entra Admin Center. Unterstützte Kontotypen: nur Konten in diesem Organisationsverzeichnis."
 
 msgid "Directory (tenant) ID"
 msgstr "Verzeichnis-ID (Mandant)"
@@ -186,9 +144,6 @@ msgstr "Hinterlegten Schlüssel löschen"
 
 msgid "The stored secret can no longer be read, probably because the security keys (salts) of this site were changed. Please enter it again."
 msgstr "Der hinterlegte Schlüssel lässt sich nicht mehr lesen, vermutlich weil die Sicherheitsschlüssel (Salts) der Website geändert wurden. Bitte tragen Sie ihn erneut ein."
-
-msgid "Stored encrypted. If the security keys (salts) in wp-config.php are changed, the secret has to be entered again. Microsoft secrets expire: note the expiry date."
-msgstr "Wird verschlüsselt gespeichert. Werden die Sicherheitsschlüssel (Salts) in der wp-config.php geändert, muss der Schlüssel neu eingetragen werden. Schlüssel von Microsoft laufen ab: Notieren Sie sich das Ablaufdatum."
 
 msgid "Button text"
 msgstr "Text der Schaltfläche"
@@ -228,9 +183,6 @@ msgstr "Detail"
 
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
-
-msgid "Some entries were not valid IDs and were not saved."
-msgstr "Einige Einträge waren keine gültigen IDs und wurden nicht gespeichert."
 
 msgid "You are not allowed to do this."
 msgstr "Dazu sind Sie nicht berechtigt."
@@ -333,12 +285,6 @@ msgstr "Nicht verknüpft."
 msgid "Link with Microsoft"
 msgstr "Mit Microsoft verknüpfen"
 
-msgid "You will be asked to sign in with the Microsoft account that should belong to this user."
-msgstr "Sie werden gebeten, sich mit dem Microsoft-Konto anzumelden, das zu diesem Benutzer gehören soll."
-
-msgid "Only the person can link their own account."
-msgstr "Das Konto kann nur die Person selbst verknüpfen."
-
 msgid "Your account is now linked with Microsoft."
 msgstr "Ihr Konto ist jetzt mit Microsoft verknüpft."
 
@@ -350,4 +296,189 @@ msgstr "Microsoft"
 
 msgid "Linked"
 msgstr "Verknüpft"
+
+msgid "Here you connect the network with your Microsoft organization. This is done once and applies to all sites. Each site then switches Microsoft sign-in on by itself and decides which groups get which role."
+msgstr "Hier verbinden Sie das Netzwerk mit Ihrer Microsoft-Organisation. Das geschieht einmal und gilt für alle Websites. Jede Website schaltet die Microsoft-Anmeldung danach selbst ein und legt fest, welche Gruppen welche Rolle bekommen."
+
+msgid "People sign in to this site with their Microsoft work account instead of a separate WordPress password."
+msgstr "Personen melden sich an dieser Website mit ihrem Microsoft-Arbeitskonto an statt mit einem eigenen WordPress-Passwort."
+
+msgid "Existing accounts are linked by their owners under Users > Profile, or automatically during the transition (see below)."
+msgstr "Bestehende Konten verknüpft jede Person selbst unter Benutzer > Profil, oder automatisch während des Übergangs (siehe unten)."
+
+msgid "Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role."
+msgstr "Ohne diesen Haken können sich nur Personen anmelden, deren WordPress-Konto schon verknüpft ist. Neue Konten bekommen ihre Rolle aus den Gruppen unten, sonst die Standardrolle."
+
+msgid "Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well."
+msgstr "Empfohlen, sobald alle verknüpft sind. Für diese Konten sind dann auch „Passwort vergessen“ und Anwendungspasswörter abgeschaltet."
+
+msgid "Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off."
+msgstr "Erleichtert den Umstieg: Bis zu diesem Datum wird, wer sich zum ersten Mal mit Microsoft anmeldet, mit dem bestehenden Konto verknüpft, dessen E-Mail-Adresse dem Microsoft-Benutzernamen entspricht (zum Beispiel name@example.com). Administratoren verknüpfen ihr Konto selbst im Profil. Leer lassen zum Ausschalten."
+
+msgid "Optional. If you add groups here, the role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles stay as they are set in WordPress."
+msgstr "Optional. Sobald hier Gruppen stehen, wird die Rolle bei jeder Anmeldung geprüft. Die erste passende Zeile gilt, setzen Sie die Gruppe mit den meisten Rechten also nach oben. Ohne Zeilen bleiben die Rollen so, wie sie in WordPress eingestellt sind."
+
+msgid "No groups yet. Use the search below to add one."
+msgstr "Noch keine Gruppen. Fügen Sie über die Suche unten eine hinzu."
+
+msgid "Add groups"
+msgstr "Gruppen hinzufügen"
+
+msgid "Search at Microsoft"
+msgstr "Bei Microsoft suchen"
+
+msgid "You will be sent to Microsoft briefly and come back here with the results. The app needs the permission GroupMember.Read.All with admin consent (see the guide on the app registration page)."
+msgstr "Sie werden kurz zu Microsoft weitergeleitet und kommen mit den Ergebnissen hierher zurück. Die App braucht dafür die Berechtigung GroupMember.Read.All mit Administratorzustimmung (siehe Anleitung bei der App-Registrierung)."
+
+msgid "Available once the app registration is complete."
+msgstr "Verfügbar, sobald die App-Registrierung vollständig ist."
+
+msgid "The groups could not be loaded. The app probably lacks the permission GroupMember.Read.All or the admin consent for it."
+msgstr "Die Gruppen konnten nicht geladen werden. Wahrscheinlich fehlt der App die Berechtigung GroupMember.Read.All oder die Administratorzustimmung dafür."
+
+msgid "No groups found. The search looks for names that start with the words you entered."
+msgstr "Keine Gruppen gefunden. Gesucht werden Gruppennamen, deren Wörter mit dem Suchbegriff beginnen."
+
+msgid "Tick the groups you want, choose a role and click \"Save changes\" at the bottom."
+msgstr "Haken Sie die gewünschten Gruppen an, wählen Sie eine Rolle und klicken Sie unten auf „Änderungen speichern“."
+
+msgid "Add a group by its object ID instead"
+msgstr "Gruppe stattdessen über die Objekt-ID hinzufügen"
+
+msgid "In the Microsoft Entra admin center under Groups > All groups, open the group and copy the object ID."
+msgstr "Im Microsoft Entra Admin Center unter Gruppen > Alle Gruppen die Gruppe öffnen und die Objekt-ID kopieren."
+
+msgid "What happens to people who are in none of the groups above. Only applies once groups are set up."
+msgstr "Was mit Personen geschieht, die in keiner der Gruppen oben sind. Gilt nur, wenn Gruppen eingerichtet sind."
+
+msgid "Off (recommended): groups never make anyone an administrator, and existing administrators are left alone."
+msgstr "Aus (empfohlen): Gruppen machen niemanden zum Administrator, und bestehende Administratoren bleiben unverändert."
+
+msgid "Next step: the app registration is entered once for the whole network."
+msgstr "Nächster Schritt: Die App-Registrierung wird einmal für das ganze Netzwerk eingetragen."
+
+msgid "Open Network Admin > Settings > Microsoft Entra ID"
+msgstr "Netzwerkverwaltung > Einstellungen > Microsoft Entra ID öffnen"
+
+msgid "Next step: a network administrator has to enter the app registration under Network Admin > Settings > Microsoft Entra ID."
+msgstr "Nächster Schritt: Eine Netzwerk-Administration muss die App-Registrierung unter Netzwerkverwaltung > Einstellungen > Microsoft Entra ID eintragen."
+
+msgid "Next step: fill in the app registration below. The guide there shows where to find each value."
+msgstr "Nächster Schritt: Füllen Sie unten die App-Registrierung aus. Die Anleitung dort zeigt, wo Sie die Werte finden."
+
+msgid "Next step: tick \"Microsoft sign-in\" below and save."
+msgstr "Nächster Schritt: Unten „Microsoft-Anmeldung“ anhaken und speichern."
+
+msgid "Ready. Next step: link your own account under Users > Profile, then try \"Sign in with Microsoft\" in a private browser window."
+msgstr "Bereit. Nächster Schritt: Verknüpfen Sie Ihr eigenes Konto unter Benutzer > Profil und probieren Sie „Mit Microsoft anmelden“ dann in einem privaten Browserfenster aus."
+
+msgid "Ready. The login page shows the \"Sign in with Microsoft\" button."
+msgstr "Bereit. Die Anmeldeseite zeigt die Schaltfläche „Mit Microsoft anmelden“."
+
+msgid "Guide: register the app at Microsoft"
+msgstr "Anleitung: App bei Microsoft registrieren"
+
+msgid "Open the %s and sign in as an administrator of your organization."
+msgstr "Öffnen Sie das %s und melden Sie sich als Administrator Ihrer Organisation an."
+
+msgid "Microsoft Entra admin center"
+msgstr "Microsoft Entra Admin Center"
+
+msgid "Go to Entra ID > App registrations > New registration. Name: for example the name of this website. Supported account types: single tenant only (accounts in this organizational directory only)."
+msgstr "Gehen Sie zu Entra ID > App-Registrierungen > Neue Registrierung. Name: zum Beispiel der Name dieser Website. Unterstützte Kontotypen: nur ein Mandant (nur Konten in diesem Organisationsverzeichnis)."
+
+msgid "Redirect URI: choose the platform \"Web\" and enter this address:"
+msgstr "Umleitungs-URI: Plattform „Web“ wählen und diese Adresse eintragen:"
+
+msgid "Enter the first address there. Add the others afterwards under Authentication > Redirect URI configuration. Only sites listed there can offer Microsoft sign-in; new sites appear here automatically."
+msgstr "Tragen Sie dort die erste Adresse ein, die übrigen danach unter Authentifizierung > Umleitungs-URI-Konfiguration. Nur Websites, die dort stehen, können die Microsoft-Anmeldung anbieten. Neue Websites erscheinen hier automatisch."
+
+msgid "Redirect URI"
+msgstr "Umleitungs-URI"
+
+msgid "Click \"Register\". On the overview page of the app, copy the \"Directory (tenant) ID\" and the \"Application (client) ID\" into the fields below."
+msgstr "Klicken Sie auf „Registrieren“. Kopieren Sie auf der Übersichtsseite der App die „Verzeichnis-ID (Mandant)“ und die „Anwendungs-ID (Client)“ in die Felder unten."
+
+msgid "Certificates & secrets > New client secret. Copy the entry in the \"Value\" column right away, not the \"Secret ID\": the value is shown only once. Enter it below together with the expiry date."
+msgstr "Zertifikate & Geheimnisse > Neuer geheimer Clientschlüssel. Kopieren Sie sofort den Eintrag in der Spalte „Wert“, nicht die „Geheime ID“: Der Wert wird nur einmal angezeigt. Tragen Sie ihn unten zusammen mit dem Ablaufdatum ein."
+
+msgid "Only needed for roles from groups: API permissions > Add a permission > Microsoft Graph > Delegated permissions > GroupMember.Read.All, then click \"Grant admin consent\"."
+msgstr "Nur für Rollen aus Gruppen nötig: API-Berechtigungen > Berechtigung hinzufügen > Microsoft Graph > Delegierte Berechtigungen > GroupMember.Read.All, danach auf „Administratorzustimmung erteilen“ klicken."
+
+msgid "Save here. Then switch Microsoft sign-in on for each site under Settings > Microsoft Entra ID."
+msgstr "Hier speichern. Danach auf jeder Website unter Einstellungen > Microsoft Entra ID die Microsoft-Anmeldung einschalten."
+
+msgid "Save here. Then switch Microsoft sign-in on further down this page."
+msgstr "Hier speichern. Danach weiter unten auf dieser Seite die Microsoft-Anmeldung einschalten."
+
+msgid "Overview page of the app in Entra."
+msgstr "Steht auf der Übersichtsseite der App in Entra."
+
+msgid "Certificates & secrets in Entra: the \"Value\" of the client secret, not the \"Secret ID\"."
+msgstr "Zertifikate & Geheimnisse in Entra: der „Wert“ des geheimen Clientschlüssels, nicht die „Geheime ID“."
+
+msgid "Stored encrypted. If the security keys (salts) in wp-config.php are changed, the secret has to be entered again."
+msgstr "Wird verschlüsselt gespeichert. Werden die Sicherheitsschlüssel (Salts) in der wp-config.php geändert, muss der Clientschlüssel neu eingetragen werden."
+
+msgid "Secret valid until"
+msgstr "Clientschlüssel gültig bis"
+
+msgid "Shown in Entra next to the secret. Administrators are reminded 30 days before it expires, because sign-in stops working after that date."
+msgstr "Steht in Entra neben dem Clientschlüssel. Administratoren werden 30 Tage vorher erinnert, denn nach diesem Datum funktioniert die Anmeldung nicht mehr."
+
+msgid "Leave empty for the standard text."
+msgstr "Leer lassen für den Standardtext."
+
+msgid "Useful on shared computers. Without it, Microsoft may sign in with the account that is already signed in."
+msgstr "Sinnvoll an gemeinsam genutzten Rechnern. Ohne diesen Haken meldet Microsoft unter Umständen direkt mit dem bereits angemeldeten Konto an."
+
+msgid "Sites"
+msgstr "Websites"
+
+msgid "Site"
+msgstr "Website"
+
+msgid "Groups"
+msgstr "Gruppen"
+
+msgid "on"
+msgstr "an"
+
+msgid "off"
+msgstr "aus"
+
+msgid "Some entries were not valid IDs and were not saved. An ID looks like 00000000-0000-0000-0000-000000000000."
+msgstr "Einige Einträge waren keine gültigen IDs und wurden nicht gespeichert. Eine ID sieht so aus: 00000000-0000-0000-0000-000000000000."
+
+msgid "The client secret for Microsoft sign-in expired on %s. Sign-in with Microsoft no longer works until a new secret is entered."
+msgstr "Der Clientschlüssel für die Microsoft-Anmeldung ist am %s abgelaufen. Die Anmeldung mit Microsoft funktioniert erst wieder, wenn ein neuer Clientschlüssel eingetragen ist."
+
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+msgid "The client secret for Microsoft sign-in expires in %1$d day (%2$s). Create a new one in Entra under Certificates & secrets and enter it here."
+msgid_plural "The client secret for Microsoft sign-in expires in %1$d days (%2$s). Create a new one in Entra under Certificates & secrets and enter it here."
+msgstr[0] "Der Clientschlüssel für die Microsoft-Anmeldung läuft in %1$d Tag ab (%2$s). Legen Sie in Entra unter Zertifikate & Geheimnisse einen neuen an und tragen Sie ihn hier ein."
+msgstr[1] "Der Clientschlüssel für die Microsoft-Anmeldung läuft in %1$d Tagen ab (%2$s). Legen Sie in Entra unter Zertifikate & Geheimnisse einen neuen an und tragen Sie ihn hier ein."
+
+msgid "You can sign in with the \"Sign in with Microsoft\" button on the login page."
+msgstr "Sie können sich auf der Anmeldeseite mit der Schaltfläche „Mit Microsoft anmelden“ anmelden."
+
+msgid "You will be sent to Microsoft briefly. Sign in there with your work account; afterwards you can use the \"Sign in with Microsoft\" button on the login page."
+msgstr "Sie werden kurz zu Microsoft weitergeleitet. Melden Sie sich dort mit Ihrem Arbeitskonto an. Danach können Sie die Schaltfläche „Mit Microsoft anmelden“ auf der Anmeldeseite nutzen."
+
+msgid "Only the person can link their own account: in their profile, or automatically on first sign-in while the transition is on."
+msgstr "Nur die Person selbst kann ihr Konto verknüpfen: im eigenen Profil oder automatisch bei der ersten Anmeldung, solange der Übergang läuft."
+
+msgid "(deleted)"
+msgstr "(gelöscht)"
+
+msgid "Settings of this site"
+msgstr "Einstellungen dieser Website"
+
+msgid "(none)"
+msgstr "(keine)"
+
+msgid "by %s"
+msgstr "durch %s"
 
