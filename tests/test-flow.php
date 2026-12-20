@@ -168,7 +168,9 @@ t( 'unknown kid refetch limited', $GLOBALS['fake']['jwks_calls'] - $calls <= 1 )
 // ---- full flow helper ----------------------------------------------------------
 function t_error() {
 	$p = new ReflectionProperty( 'LGMW_SSO_Login', 'error' );
-	$p->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$p->setAccessible( true );
+	}
 	$v = $p->getValue();
 	$p->setValue( null, '' );
 	return $v;
@@ -420,7 +422,9 @@ t( 'throttled', 'throttled' === $last_err );
 
 // ---- 15. regression tests for the pentest of 0.1.0 (20.12.2026) ----------------
 $m = new ReflectionMethod( 'LGMW_SSO_Login', 'ip_key' );
-$m->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) {
+	$m->setAccessible( true );
+}
 $throttle_key = $m->invoke( null );
 delete_site_transient( $throttle_key );
 $GLOBALS['t_mails'] = array();
