@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       LGMW SSO for Microsoft Entra ID
- * Plugin URI:        https://plugins.lgmw.de/lgmw-sso-for-microsoft-entra/
+ * Plugin URI:        https://github.com/Leon-Gotz-Media-Works/lgmw-sso-for-microsoft-entra
  * Description:       Sign in to WordPress with Microsoft Entra ID (OpenID Connect). Links accounts by object ID, optional roles from Entra groups, works on single sites and multisite networks.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Tested up to:      7.2
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LGMW_SSO_VERSION', '0.1.0' );
+define( 'LGMW_SSO_VERSION', '0.1.1' );
 define( 'LGMW_SSO_FILE', __FILE__ );
 define( 'LGMW_SSO_DIR', plugin_dir_path( __FILE__ ) );
 
