@@ -13,7 +13,10 @@ Only the latest release of LGMW SSO for Microsoft Entra ID receives security fix
 
 Please do not open a public issue, pull request or support forum topic for security problems.
 
-Report privately on GitHub: "Report a vulnerability" on the Security tab of this repository (private vulnerability reporting).
+Report privately through one of these channels:
+
+- GitHub: "Report a vulnerability" on the Security tab of this repository (private vulnerability reporting)
+- E-mail: security@leon-goetz.media
 
 Please include:
 
