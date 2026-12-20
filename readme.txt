@@ -4,7 +4,7 @@ Tags: sso, microsoft, entra id, azure ad, login
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,11 +50,11 @@ For group search on the settings page, add the delegated Microsoft Graph permiss
 
 = How are Microsoft accounts matched to WordPress users? =
 
-By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page (current password required, an e-mail confirms the link), an administrator turns on account creation, or "Link by e-mail address" links existing accounts once on the first sign-in. That uses the Microsoft user name, whose domain is always verified in the tenant, and the e-mail address only if the optional claim xms_edov confirms its domain. It never links guests, accounts that are not members of the site, or accounts that administer any site of the network.
+By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page (current password required, an e-mail confirms the link), an administrator turns on account creation, or "Link by e-mail address" links existing accounts once on the first sign-in. That uses the Microsoft user name, whose domain is always verified in the tenant, and the e-mail address only if the optional claim xms_edov confirms its domain. It never links guests or accounts that are not members of the site. Administrators of the site are linked this way only if "Administrators" is switched on as well; super admins and administrators of other sites of the network never.
 
 = Someone gets "There is already an account with your e-mail address" =
 
-Account creation is on and an account with that address exists, but it was not linked: linking by e-mail address is off, or the account administers a site. The person signs in once with their password and clicks "Link with Microsoft" in their profile.
+Account creation is on and an account with that address exists, but it was not linked: linking by e-mail address is off, or the account is an administrator and "Administrators" is off. The person signs in once with their password and clicks "Link with Microsoft" in their profile.
 
 = Can guests from other organizations sign in? =
 
@@ -85,6 +85,10 @@ Sign-in with Microsoft fails with a message. If groups are configured and cannot
 Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-sso-for-microsoft-entra/security
 
 == Changelog ==
+
+= 0.3.0 =
+* New option: link administrators by e-mail address as well (off by default, never super admins or administrators of other sites).
+* Log shows "-" instead of "(deleted)" for entries without a user.
 
 = 0.2.0 =
 * "Link by e-mail address" is now a setting without end date and replaces the transition date. A date set before keeps working until it expires or the settings are saved.

@@ -6,7 +6,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Identity is oid + tid. The e-mail address is only used once, to find the
  * account on the first Microsoft sign-in, and only if the site switched that
- * on. Never for guests, never for accounts that administer any site.
+ * on. Never for guests. Administrators of this site only if that is switched
+ * on as well; never super admins or administrators of another site.
  */
 class LGMW_SSO_Accounts {
 
@@ -176,9 +177,11 @@ class LGMW_SSO_Accounts {
 
 	/**
 	 * Find an existing, unlinked account by e-mail address (see verified_addresses()).
-	 * Only if the site switched it on, only members of this site, never guests,
-	 * never anyone who administers any site. The caller links only after the
-	 * role check passed.
+	 * Only if the site switched it on, only members of this site, never guests.
+	 * Administrators only with the extra switch, and only if they administer no
+	 * other site and are no super admin: one site's setting must not open up
+	 * accounts that hold rights elsewhere. The caller links only after the role
+	 * check passed.
 	 */
 	public static function match_by_email( array $claims ) {
 		if ( ! LGMW_SSO_Settings::email_linking() || self::is_guest( $claims ) ) {
@@ -192,11 +195,40 @@ class LGMW_SSO_Accounts {
 			if ( is_multisite() && ! is_user_member_of_blog( $user->ID, get_current_blog_id() ) ) {
 				continue;
 			}
-			if ( ! self::is_admin_anywhere( $user->ID ) ) {
+			if ( ! self::is_admin_anywhere( $user->ID ) || self::admin_link_allowed( $user->ID ) ) {
 				return (int) $user->ID;
 			}
 		}
 		return 0;
+	}
+
+	/** May this administrator be linked by e-mail on the current site? */
+	public static function admin_link_allowed( $user_id ) {
+		if ( ! LGMW_SSO_Settings::site()['link_email_admins'] ) {
+			return false;
+		}
+		if ( ! is_multisite() ) {
+			return true;
+		}
+		if ( is_super_admin( $user_id ) ) {
+			return false;
+		}
+		$here = get_current_blog_id();
+		foreach ( array_keys( get_blogs_of_user( $user_id, true ) ) as $blog ) {
+			if ( (int) $blog === $here ) {
+				continue;
+			}
+			switch_to_blog( $blog );
+			try {
+				$admin = self::is_admin_user( $user_id );
+			} finally {
+				restore_current_blog();
+			}
+			if ( $admin ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** @return int|WP_Error */

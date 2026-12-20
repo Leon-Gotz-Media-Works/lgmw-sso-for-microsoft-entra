@@ -487,6 +487,26 @@ t( 'L admin never linked by e-mail', 'not_registered' === $r['error'] && '' === 
 $u_le4 = t_user( 'lgmw-sso-test-le4', 'lgmw-sso-test-le4@example.com', 'subscriber' );
 $r = t_flow( '00000000-0000-0000-0000-0000000000a4', 'lgmw-sso-test-le4@example.com', 'login', array(), function () { $GLOBALS['fake']['claims']['idp'] = 'https://sts.windows.net/99999999-9999-9999-9999-999999999999/'; $GLOBALS['fake']['claims']['email'] = 'lgmw-sso-test-le4@example.com'; $GLOBALS['fake']['claims']['xms_edov'] = true; } );
 t( 'L guest never linked by e-mail', 'guest' === $r['error'] && '' === get_user_meta( $u_le4, 'lgmw_sso_oid', true ) );
+// 0.3.0: administrators only with the extra switch, never super admins or admins of other sites.
+t_site( array( 'link_email_admins' => true ) );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a3', 'lgmw-sso-test-le3@example.com' );
+t( 'L admin linked with switch', null !== $r['redirect'] && '00000000-0000-0000-0000-0000000000a3' === get_user_meta( $u_le3, 'lgmw_sso_oid', true ) );
+t( 'L admin keeps role', in_array( 'administrator', get_userdata( $u_le3 )->roles, true ) );
+wp_set_current_user( 0 );
+if ( is_multisite() ) {
+	$other = (int) get_sites( array( 'number' => 1, 'site__not_in' => array( get_current_blog_id() ), 'fields' => 'ids' ) )[0];
+	$u_le5 = t_user( 'lgmw-sso-test-le5', 'lgmw-sso-test-le5@example.com', 'subscriber' );
+	add_user_to_blog( $other, $u_le5, 'administrator' );
+	$r = t_flow( '00000000-0000-0000-0000-0000000000a5', 'lgmw-sso-test-le5@example.com' );
+	t( 'L admin of another site never linked', null === $r['redirect'] && '' === get_user_meta( $u_le5, 'lgmw_sso_oid', true ) );
+	$u_le6 = t_user( 'lgmw-sso-test-le6', 'lgmw-sso-test-le6@example.com', 'administrator' );
+	grant_super_admin( $u_le6 );
+	$r = t_flow( '00000000-0000-0000-0000-0000000000a6', 'lgmw-sso-test-le6@example.com' );
+	t( 'L super admin never linked', null === $r['redirect'] && '' === get_user_meta( $u_le6, 'lgmw_sso_oid', true ) );
+	revoke_super_admin( $u_le6 );
+	wp_set_current_user( 0 );
+}
+t_site( array( 'link_email_admins' => false ) );
 t_site( array( 'link_email' => false ) );
 $r = t_flow( '00000000-0000-0000-0000-0000000000a4', 'lgmw-sso-test-le4@example.com' );
 t( 'L off: not linked', 'not_registered' === $r['error'] && '' === get_user_meta( $u_le4, 'lgmw_sso_oid', true ) );
