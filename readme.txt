@@ -85,6 +85,7 @@ Please do not post it in the support forum. Report it privately as described in 
 = 0.1.1 =
 * Plugin URI points to the GitHub repository.
 * readme: complete list of stored data, security contact, contributor.
+* Text domain as a plain string everywhere, "Tested up to" only in readme.txt, sign-in code sanitized (Plugin Check).
 
 = 0.1.0 =
 * First version.

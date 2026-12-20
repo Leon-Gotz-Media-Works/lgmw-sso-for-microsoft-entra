@@ -34,7 +34,7 @@ User meta `lgmw_sso_oid`, `lgmw_sso_tid`, `lgmw_sso_linked` (time, how, Microsof
 ## Changes
 
 ### 0.1.1 (20.12.2026)
-Plugin URI auf das GitHub-Repo, readme.txt: vollständige Angaben zu gespeicherten Daten, Hinweis auf SECURITY.md.
+Plugin URI auf das GitHub-Repo, readme.txt: vollständige Angaben zu gespeicherten Daten, Hinweis auf SECURITY.md. Funde des Plugin Checks behoben (Text Domain als Zeichenkette, „Tested up to“ nur in readme.txt, Code-Parameter bereinigt).
 
 ### 0.1.0 (20.12.2026)
 First version.

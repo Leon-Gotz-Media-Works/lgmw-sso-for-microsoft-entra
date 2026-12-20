@@ -6,7 +6,6 @@
  * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
- * Tested up to:      7.2
  * Author:            Leon Götz Media Works
  * Author URI:        https://lgmw.de/
  * License:           GPLv2 or later
