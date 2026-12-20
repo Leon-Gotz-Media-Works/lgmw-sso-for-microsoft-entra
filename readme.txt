@@ -76,6 +76,10 @@ Yes, with the filter lgmw_sso_allow_login: return a WP_Error to refuse. Accounts
 
 Sign-in with Microsoft fails with a message. If groups are configured and cannot be checked, sign-in is refused rather than guessing a role.
 
+= How do I report a security issue? =
+
+Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-sso-for-microsoft-entra/security
+
 == Changelog ==
 
 = 0.1.0 =
