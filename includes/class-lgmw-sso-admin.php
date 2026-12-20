@@ -89,8 +89,9 @@ class LGMW_SSO_Admin {
 
 		self::row_check( 'block_password', __( 'Password sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', 'lgmw-sso-for-microsoft-entra' ), $s['block_password'], __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well.', 'lgmw-sso-for-microsoft-entra' ) );
 
-		self::row_check( 'link_email', __( 'Existing accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Link by e-mail address on first Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), LGMW_SSO_Settings::email_linking(), __( 'Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Accounts that administer a site are never linked this way: administrators link their account themselves in their profile. The person gets an e-mail about the link.', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_check( 'link_email', __( 'Existing accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Link by e-mail address on first Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), LGMW_SSO_Settings::email_linking(), __( 'Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Administrators are left out unless you switch that on below; they can always link their account themselves in their profile. The person gets an e-mail about the link.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'If the e-mail address in Microsoft differs from the user name, it is used as well, but only if Microsoft confirms that its domain is verified. For that, add the optional claim xms_edov to the ID token in the app registration (Token configuration).', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		self::row_check( 'link_email_admins', __( 'Administrators', 'lgmw-sso-for-microsoft-entra' ), __( 'Link accounts with administrator rights by e-mail address as well', 'lgmw-sso-for-microsoft-entra' ), $s['link_email_admins'], __( 'Only together with the setting above. Caution: whoever may edit users in Microsoft 365 (for example a user administrator) could give a Microsoft account the user name of an administrator here and would then be an administrator of this site. Switch this on only if you trust everyone with these rights in Microsoft, and off again once the administrators are linked. Super admins and administrators of other sites of the network are never linked this way.', 'lgmw-sso-for-microsoft-entra' ) );
 		self::row_check( 'allow_guests', __( 'Guests', 'lgmw-sso-for-microsoft-entra' ), __( 'Allow guest accounts from other organizations', 'lgmw-sso-for-microsoft-entra' ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</table>';
 
@@ -335,7 +336,7 @@ class LGMW_SSO_Admin {
 		foreach ( array_slice( $log, 0, 50 ) as $row ) {
 			$user = $row['u'] ? get_userdata( $row['u'] ) : null;
 			$detail = self::log_detail( (string) $row['d'] );
-			echo '<tr><td>' . esc_html( wp_date( 'd.m.Y H:i', $row['t'] ) ) . '</td><td>' . esc_html( LGMW_SSO_Log::label( $row['e'] ) ) . '</td><td>' . ( $user ? esc_html( $user->user_login ) : esc_html__( '(deleted)', 'lgmw-sso-for-microsoft-entra' ) ) . '</td><td>' . ( '' === $detail[0] ? '' : ( $detail[1] ? '<code>' . esc_html( $detail[0] ) . '</code>' : esc_html( $detail[0] ) ) ) . '</td></tr>';
+			echo '<tr><td>' . esc_html( wp_date( 'd.m.Y H:i', $row['t'] ) ) . '</td><td>' . esc_html( LGMW_SSO_Log::label( $row['e'] ) ) . '</td><td>' . ( $user ? esc_html( $user->user_login ) : ( $row['u'] ? esc_html__( '(deleted)', 'lgmw-sso-for-microsoft-entra' ) : '&ndash;' ) ) . '</td><td>' . ( '' === $detail[0] ? '' : ( $detail[1] ? '<code>' . esc_html( $detail[0] ) . '</code>' : esc_html( $detail[0] ) ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -464,6 +465,7 @@ class LGMW_SSO_Admin {
 		$s['default_role'] = ( isset( $roles[ $role ] ) && ! LGMW_SSO_Accounts::is_admin_role( $role ) ) ? $role : 'subscriber';
 
 		$s['link_email']       = ! empty( $_POST['link_email'] );
+		$s['link_email_admins'] = ! empty( $_POST['link_email_admins'] );
 		$s['transition_until'] = ''; // Replaced by link_email in 0.2.0; an old date only counts until the next save.
 
 		// Existing rows, re-sorted by the order field.

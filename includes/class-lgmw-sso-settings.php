@@ -95,6 +95,7 @@ class LGMW_SSO_Settings {
 			'block_password'  => false,
 			'transition_until' => '',       // up to 0.1.x: Y-m-d, still honoured until it expires or the page is saved
 			'link_email'      => false,     // link existing accounts by e-mail address without end date
+			'link_email_admins' => false,   // ... administrators of this site too
 			'protected'       => array(),   // user IDs never touched by role sync
 		);
 	}
