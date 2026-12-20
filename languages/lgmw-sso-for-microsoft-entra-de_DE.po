@@ -351,9 +351,6 @@ msgstr "Im Microsoft Entra Admin Center unter Gruppen > Alle Gruppen die Gruppe 
 msgid "What happens to people who are in none of the groups above. Only applies once groups are set up."
 msgstr "Was mit Personen geschieht, die in keiner der Gruppen oben sind. Gilt nur, wenn Gruppen eingerichtet sind."
 
-msgid "Off (recommended): groups never make anyone an administrator, and existing administrators are left alone."
-msgstr "Aus (empfohlen): Gruppen machen niemanden zum Administrator, und bestehende Administratoren bleiben unverändert."
-
 msgid "Next step: the app registration is entered once for the whole network."
 msgstr "Nächster Schritt: Die App-Registrierung wird einmal für das ganze Netzwerk eingetragen."
 
@@ -464,9 +461,6 @@ msgstr[1] "Der Clientschlüssel für die Microsoft-Anmeldung läuft in %1$d Tage
 msgid "You can sign in with the \"Sign in with Microsoft\" button on the login page."
 msgstr "Sie können sich auf der Anmeldeseite mit der Schaltfläche „Mit Microsoft anmelden“ anmelden."
 
-msgid "You will be sent to Microsoft briefly. Sign in there with your work account; afterwards you can use the \"Sign in with Microsoft\" button on the login page."
-msgstr "Sie werden kurz zu Microsoft weitergeleitet. Melden Sie sich dort mit Ihrem Arbeitskonto an. Danach können Sie die Schaltfläche „Mit Microsoft anmelden“ auf der Anmeldeseite nutzen."
-
 msgid "Only the person can link their own account: in their profile, or automatically on first sign-in while the transition is on."
 msgstr "Nur die Person selbst kann ihr Konto verknüpfen: im eigenen Profil oder automatisch bei der ersten Anmeldung, solange der Übergang läuft."
 
@@ -481,4 +475,49 @@ msgstr "(keine)"
 
 msgid "by %s"
 msgstr "durch %s"
+
+msgid "Guests"
+msgstr "Gäste"
+
+msgid "Allow guest accounts from other organizations"
+msgstr "Gastkonten aus anderen Organisationen zulassen"
+
+msgid "Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address."
+msgstr "Aus (empfohlen): Nur Mitglieder Ihrer eigenen Organisation können sich anmelden. In Entra eingeladene Gäste werden abgewiesen, auch wenn sie in einer der Gruppen sind. Gäste werden nie über die E-Mail-Adresse verknüpft."
+
+msgid "Off (recommended): groups never make anyone an administrator, and existing administrators are left alone. When switched on, you are added to the protected accounts if none of them is an administrator, so that you cannot lock yourself out."
+msgstr "Aus (empfohlen): Gruppen machen niemanden zum Administrator, und bestehende Administratoren bleiben unverändert. Beim Einschalten wird Ihr Konto zu den geschützten Konten hinzugefügt, falls dort noch kein Administrator steht, damit Sie sich nicht aussperren."
+
+msgid "This site sees a private IP address for your request, probably that of a proxy or CDN. Failed Microsoft sign-ins are counted per address, so a few failures can then block the sign-in for everybody for 15 minutes. Pass the real visitor address to WordPress (for example with the filter lgmw_sso_client_ip)."
+msgstr "Diese Website sieht für Ihren Aufruf eine private IP-Adresse, vermutlich die eines Proxys oder CDN. Fehlgeschlagene Microsoft-Anmeldungen werden je Adresse gezählt, dann können wenige Fehlversuche die Anmeldung für alle 15 Minuten lang sperren. Geben Sie die echte Adresse der Besucher an WordPress weiter (zum Beispiel mit dem Filter lgmw_sso_client_ip)."
+
+msgid "Groups may now change administrators. So that the site keeps an administrator, your account was added to the protected accounts."
+msgstr "Gruppen dürfen jetzt Administratoren ändern. Damit die Website einen Administrator behält, wurde Ihr Konto zu den geschützten Konten hinzugefügt."
+
+msgid "Guest accounts from other organizations cannot sign in here."
+msgstr "Gastkonten aus anderen Organisationen können sich hier nicht anmelden."
+
+msgid "[%s] Your account was linked with Microsoft"
+msgstr "[%s] Ihr Konto wurde mit Microsoft verknüpft"
+
+msgid "Hello %s,"
+msgstr "Guten Tag %s,"
+
+msgid "your account on %1$s is now linked with the Microsoft account %2$s. From now on you can sign in with the \"Sign in with Microsoft\" button."
+msgstr "Ihr Konto auf %1$s ist jetzt mit dem Microsoft-Konto %2$s verknüpft. Ab sofort können Sie sich mit der Schaltfläche „Mit Microsoft anmelden“ anmelden."
+
+msgid "If you did not do this, please tell the administrator of the site right away."
+msgstr "Falls Sie das nicht selbst waren, wenden Sie sich bitte sofort an die Administration der Website."
+
+msgid "Linked with %s."
+msgstr "Verknüpft mit %s."
+
+msgid "Your current WordPress password"
+msgstr "Ihr aktuelles WordPress-Passwort"
+
+msgid "Enter your password to confirm. You will then be sent to Microsoft briefly: sign in there with your work account. Afterwards you can use the \"Sign in with Microsoft\" button on the login page, and you get an e-mail about the link."
+msgstr "Bestätigen Sie mit Ihrem Passwort. Danach werden Sie kurz zu Microsoft weitergeleitet: Melden Sie sich dort mit Ihrem Arbeitskonto an. Anschließend können Sie die Schaltfläche „Mit Microsoft anmelden“ auf der Anmeldeseite nutzen und erhalten eine E-Mail zur Verknüpfung."
+
+msgid "The password was not correct. Your account was not linked."
+msgstr "Das Passwort war nicht richtig. Ihr Konto wurde nicht verknüpft."
 

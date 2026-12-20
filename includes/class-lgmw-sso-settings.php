@@ -91,6 +91,7 @@ class LGMW_SSO_Settings {
 			'no_group'        => 'default', // default | deny
 			'groups'          => array(),   // list of [ id, name, role ], order = priority
 			'admin_by_group'  => false,
+			'allow_guests'    => false,
 			'block_password'  => false,
 			'transition_until' => '',       // Y-m-d, empty = off
 			'protected'       => array(),   // user IDs never touched by role sync

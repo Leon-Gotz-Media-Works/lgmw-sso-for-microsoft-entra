@@ -97,6 +97,8 @@ class LGMW_SSO_Login {
 				return __( 'Please sign in with Microsoft.', 'lgmw-sso-for-microsoft-entra' );
 			case 'already_linked':
 				return __( 'This Microsoft account is already linked to another user.', 'lgmw-sso-for-microsoft-entra' );
+			case 'guest':
+				return __( 'Guest accounts from other organizations cannot sign in here.', 'lgmw-sso-for-microsoft-entra' );
 			default:
 				return __( 'Sign-in with Microsoft failed.', 'lgmw-sso-for-microsoft-entra' );
 		}
@@ -167,6 +169,11 @@ class LGMW_SSO_Login {
 	public static function callback() {
 		nocache_headers();
 
+		if ( ! LGMW_SSO_Settings::app_complete() ) {
+			self::clear_cookie();
+			self::$error = 'not_ready';
+			return;
+		}
 		if ( self::throttled() ) {
 			self::$error = 'throttled';
 			return;
@@ -177,13 +184,15 @@ class LGMW_SSO_Login {
 		$cookie = isset( $_COOKIE[ self::COOKIE ] ) && is_string( $_COOKIE[ self::COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) : '';
 		self::clear_cookie();
 
+		// Without a valid state nobody started this sign-in here. Counted for the
+		// throttle, but not logged, so anonymous requests cannot flood the log.
 		if ( '' === $state || '' === $cookie || ! hash_equals( $cookie, $state ) ) {
-			return self::fail( 'state' );
+			return self::fail( 'state', '', 0, false );
 		}
 		$data = get_transient( self::state_key( $state ) );
 		delete_transient( self::state_key( $state ) );
 		if ( ! is_array( $data ) || empty( $data['mode'] ) ) {
-			return self::fail( 'expired' );
+			return self::fail( 'expired', '', 0, false );
 		}
 
 		if ( isset( $_GET['error'] ) ) {
@@ -196,7 +205,7 @@ class LGMW_SSO_Login {
 		}
 		$code = isset( $_GET['code'] ) && is_string( $_GET['code'] ) ? wp_unslash( $_GET['code'] ) : '';
 		// phpcs:enable
-		if ( '' === $code || strlen( $code ) > 4096 || ! LGMW_SSO_Settings::ready() ) {
+		if ( '' === $code || strlen( $code ) > 4096 || ( 'groups' !== $data['mode'] && ! LGMW_SSO_Settings::ready() ) ) {
 			return self::fail( 'failed', 'no_code' );
 		}
 
@@ -222,9 +231,13 @@ class LGMW_SSO_Login {
 	}
 
 	private static function finish_login( array $claims, $access, array $data ) {
-		$oid = strtolower( $claims['oid'] );
-		$tid = strtolower( $claims['tid'] );
+		$oid  = strtolower( $claims['oid'] );
+		$tid  = strtolower( $claims['tid'] );
 		$site = LGMW_SSO_Settings::site();
+
+		if ( LGMW_SSO_Accounts::is_guest( $claims ) && ! $site['allow_guests'] ) {
+			return self::fail( 'guest', 'guest' );
+		}
 
 		$hits = null;
 		if ( $site['groups'] ) {
@@ -243,12 +256,10 @@ class LGMW_SSO_Login {
 			return self::fail( 'failed', 'duplicate_link' );
 		}
 
+		$by_email = false;
 		if ( ! $user_id ) {
-			$user_id = LGMW_SSO_Accounts::match_by_upn( $claims );
-			if ( $user_id ) {
-				LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'email' );
-				LGMW_SSO_Log::add( 'linked_email', $user_id );
-			}
+			$user_id  = LGMW_SSO_Accounts::match_by_upn( $claims );
+			$by_email = (bool) $user_id;
 		}
 
 		if ( ! $user_id ) {
@@ -263,12 +274,22 @@ class LGMW_SSO_Login {
 				return self::fail( 'email_exists' === $new->get_error_message() ? 'email_exists' : 'failed', 'create:' . $new->get_error_message() );
 			}
 			$user_id = $new;
-			LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'created' );
+			LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'created', LGMW_SSO_Accounts::upn( $claims ) );
 			LGMW_SSO_Log::add( 'created', $user_id );
 		} else {
+			$blocked = self::refused( $user_id, $claims );
+			if ( $blocked ) {
+				return self::fail( 'no_site_access', $blocked, $user_id );
+			}
 			$ok = LGMW_SSO_Accounts::apply_role( $user_id, $role );
 			if ( is_wp_error( $ok ) ) {
 				return self::fail( $ok->get_error_message(), 'role', $user_id );
+			}
+			// Transition: link only once the account has passed every check above.
+			if ( $by_email ) {
+				LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'email', LGMW_SSO_Accounts::upn( $claims ) );
+				LGMW_SSO_Log::add( 'linked_email', $user_id );
+				self::mail_linked( $user_id );
 			}
 		}
 
@@ -297,14 +318,18 @@ class LGMW_SSO_Login {
 		if ( ! $user_id || (int) $data['user'] !== $user_id ) {
 			return self::fail( 'state', 'link_user_mismatch' );
 		}
+		if ( LGMW_SSO_Accounts::is_guest( $claims ) && ! LGMW_SSO_Settings::site()['allow_guests'] ) {
+			return self::fail( 'guest', 'link_guest', $user_id );
+		}
 		$oid   = strtolower( $claims['oid'] );
 		$tid   = strtolower( $claims['tid'] );
 		$other = LGMW_SSO_Accounts::find_linked( $oid, $tid );
 		if ( 0 !== $other && $other !== $user_id ) {
 			return self::fail( 'already_linked', 'link_taken', $user_id );
 		}
-		LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'self' );
+		LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'self', LGMW_SSO_Accounts::upn( $claims ) );
 		LGMW_SSO_Log::add( 'linked', $user_id );
+		self::mail_linked( $user_id );
 		wp_safe_redirect( add_query_arg( 'lgmw-sso', 'linked', admin_url( 'profile.php' ) ) );
 		exit;
 	}
@@ -320,26 +345,99 @@ class LGMW_SSO_Login {
 		exit;
 	}
 
-	private static function fail( $code, $detail = '', $user_id = 0 ) {
+	/**
+	 * Checks core runs in the authenticate filter, which a sign-in through
+	 * Microsoft never passes: accounts marked as spam on a network, and
+	 * anything another plugin refuses via lgmw_sso_allow_login.
+	 *
+	 * @return string '' if the user may sign in, else a short reason for the log.
+	 */
+	private static function refused( $user_id, array $claims ) {
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			return 'no_user';
+		}
+		if ( is_wp_error( wp_authenticate_spam_check( $user ) ) ) {
+			return 'spam';
+		}
+		/**
+		 * Lets other plugins refuse a sign-in with Microsoft.
+		 *
+		 * @param true|WP_Error $allow  Return a WP_Error to refuse.
+		 * @param WP_User       $user
+		 * @param array         $claims Verified ID token claims.
+		 */
+		$allow = apply_filters( 'lgmw_sso_allow_login', true, $user, $claims );
+		return true === $allow ? '' : 'filter';
+	}
+
+	/** Tells the person that their account was linked, so a link they did not make does not go unnoticed. */
+	private static function mail_linked( $user_id ) {
+		$user = get_userdata( $user_id );
+		if ( ! $user || ! is_email( $user->user_email ) ) {
+			return;
+		}
+		$switched = switch_to_user_locale( $user_id );
+		$site     = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$upn      = LGMW_SSO_Accounts::linked_upn( $user_id );
+		/* translators: %s: site name */
+		$subject = sprintf( __( '[%s] Your account was linked with Microsoft', 'lgmw-sso-for-microsoft-entra' ), $site );
+		$body    = implode( "\n\n", array(
+			/* translators: %s: name of the person */
+			sprintf( __( 'Hello %s,', 'lgmw-sso-for-microsoft-entra' ), $user->display_name ),
+			/* translators: 1: site name, 2: Microsoft user name */
+			sprintf( __( 'your account on %1$s is now linked with the Microsoft account %2$s. From now on you can sign in with the "Sign in with Microsoft" button.', 'lgmw-sso-for-microsoft-entra' ), $site, '' !== $upn ? $upn : '-' ),
+			__( 'If you did not do this, please tell the administrator of the site right away.', 'lgmw-sso-for-microsoft-entra' ),
+			home_url( '/' ),
+		) );
+		wp_mail( $user->user_email, $subject, $body );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
+
+	private static function fail( $code, $detail = '', $user_id = 0, $log = true ) {
 		self::$error = $code;
 		self::count_failure();
+		if ( ! $log ) {
+			return;
+		}
 		LGMW_SSO_Log::add( in_array( $code, array( 'not_registered', 'no_group', 'no_site_access', 'email_exists', 'already_linked' ), true ) ? 'denied' : 'error', $user_id, $code . ( '' !== $detail ? ' (' . $detail . ')' : '' ) );
 	}
 
 	// ---- throttle --------------------------------------------------------
 
-	private static function ip_key() {
+	const FAIL_LIMIT  = 20;
+	const FAIL_WINDOW = 900;
+
+	/**
+	 * REMOTE_ADDR only. Behind a proxy or CDN that is the proxy's address; the
+	 * filter lgmw_sso_client_ip can return the real one where the proxy is trusted.
+	 */
+	public static function client_ip() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		return 'lgmw_sso_f_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 32 );
+		$ip = (string) apply_filters( 'lgmw_sso_client_ip', $ip );
+		return false === filter_var( $ip, FILTER_VALIDATE_IP ) ? '' : $ip;
+	}
+
+	private static function ip_key() {
+		return 'lgmw_sso_f_' . substr( hash_hmac( 'sha256', self::client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
 	}
 
 	private static function throttled() {
-		return (int) get_site_transient( self::ip_key() ) >= 20;
+		$v = get_site_transient( self::ip_key() );
+		return is_array( $v ) && (int) $v['until'] > time() && (int) $v['n'] >= self::FAIL_LIMIT;
 	}
 
+	/** Fixed window: the lock ends 15 minutes after the first failure, further requests do not extend it. */
 	private static function count_failure() {
 		$k = self::ip_key();
-		set_site_transient( $k, (int) get_site_transient( $k ) + 1, 15 * MINUTE_IN_SECONDS );
+		$v = get_site_transient( $k );
+		if ( ! is_array( $v ) || (int) $v['until'] <= time() ) {
+			$v = array( 'n' => 0, 'until' => time() + self::FAIL_WINDOW );
+		}
+		$v['n'] = (int) $v['n'] + 1;
+		set_site_transient( $k, $v, max( 1, (int) $v['until'] - time() ) );
 	}
 
 	// ---- password lock ---------------------------------------------------
@@ -355,8 +453,26 @@ class LGMW_SSO_Login {
 		return ! in_array( (int) $user_id, array_map( 'intval', LGMW_SSO_Settings::site()['protected'] ), true );
 	}
 
+	/**
+	 * Runs after the core password check. For a locked account the answer is the
+	 * same whether the password was right or wrong, so the login form cannot be
+	 * used to test passwords of these accounts.
+	 */
 	public static function block_password( $user, $username, $password ) {
-		if ( $user instanceof WP_User && '' !== (string) $password && self::password_locked( $user->ID ) ) {
+		if ( '' === (string) $password ) {
+			return $user;
+		}
+		$id = 0;
+		if ( $user instanceof WP_User ) {
+			$id = $user->ID;
+		} elseif ( is_string( $username ) && '' !== $username ) {
+			$found = get_user_by( 'login', $username );
+			if ( ! $found && is_email( $username ) ) {
+				$found = get_user_by( 'email', $username );
+			}
+			$id = $found ? $found->ID : 0;
+		}
+		if ( $id && self::password_locked( $id ) ) {
 			return new WP_Error( 'lgmw_sso_password_blocked', esc_html( self::message( 'password_blocked' ) ) );
 		}
 		return $user;

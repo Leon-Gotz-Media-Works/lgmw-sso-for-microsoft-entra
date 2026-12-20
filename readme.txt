@@ -50,11 +50,27 @@ For group search on the settings page, add the delegated Microsoft Graph permiss
 
 = How are Microsoft accounts matched to WordPress users? =
 
-By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page, an administrator turns on account creation, or the transition mode links existing accounts once by e-mail.
+By object ID (oid) and tenant ID (tid). These never change. A user links their account on their profile page (current password required, an e-mail confirms the link), an administrator turns on account creation, or the transition mode links existing accounts once by e-mail. The transition never links guests, accounts that are not members of the site, or accounts that administer any site of the network.
+
+= Can guests from other organizations sign in? =
+
+Not by default. Guests are recognised by the idp claim (and acct, if configured) and refused unless "Guests" is switched on for the site. Even then they are never linked by e-mail address.
 
 = Can I lock myself out? =
 
-Administrators and accounts marked as protected can always use their password. Roles of protected accounts are never changed.
+Administrators and accounts marked as protected can always use their password. Roles of protected accounts are never changed. When groups may change administrators, saving the settings adds you to the protected accounts if none of them is an administrator, and the last administrator of a site is never demoted.
+
+= What happens when someone leaves the organization? =
+
+Roles are checked when the person signs in with Microsoft. Disabling the account in Entra stops new Microsoft sign-ins, but it does not end WordPress sessions that already exist, and accounts that may still use a password (administrators, protected accounts, or all accounts while the password lock is off) keep that way in. Remove or downgrade the WordPress account as well. When a sign-in takes the administrator role away, all other sessions of that account are ended.
+
+= Does it work behind a proxy or CDN? =
+
+Failed sign-ins are counted per IP address (REMOTE_ADDR). If that is the proxy's address, return the real visitor address with the filter lgmw_sso_client_ip. The settings page warns when it sees a private address.
+
+= Can other plugins refuse a sign-in? =
+
+Yes, with the filter lgmw_sso_allow_login: return a WP_Error to refuse. Accounts marked as spam on a network are always refused.
 
 = What happens if Microsoft cannot be reached? =
 

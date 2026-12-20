@@ -81,7 +81,7 @@ class LGMW_SSO_Admin {
 
 		echo '<tr><th scope="row"><label for="lgmw-sso-default-role">' . esc_html__( 'Default role', self::TD ) . '</label></th><td><select id="lgmw-sso-default-role" name="default_role">';
 		foreach ( $roles as $slug => $name ) {
-			if ( 'administrator' === $slug ) {
+			if ( LGMW_SSO_Accounts::is_admin_role( $slug ) ) {
 				continue;
 			}
 			echo '<option value="' . esc_attr( $slug ) . '"' . selected( $s['default_role'], $slug, false ) . '>' . esc_html( $name ) . '</option>';
@@ -93,6 +93,7 @@ class LGMW_SSO_Admin {
 		echo '<tr><th scope="row"><label for="lgmw-sso-transition">' . esc_html__( 'Transition until', self::TD ) . '</label></th><td>';
 		echo '<input type="date" id="lgmw-sso-transition" name="transition_until" value="' . esc_attr( $s['transition_until'] ) . '">';
 		echo '<p class="description">' . esc_html__( 'Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off.', self::TD ) . '</p></td></tr>';
+		self::row_check( 'allow_guests', __( 'Guests', self::TD ), __( 'Allow guest accounts from other organizations', self::TD ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', self::TD ) );
 		echo '</table>';
 
 		// Groups.
@@ -150,7 +151,7 @@ class LGMW_SSO_Admin {
 		echo '<option value="default"' . selected( $s['no_group'], 'default', false ) . '>' . esc_html__( 'Give the default role', self::TD ) . '</option>';
 		echo '<option value="deny"' . selected( $s['no_group'], 'deny', false ) . '>' . esc_html__( 'Refuse sign-in', self::TD ) . '</option>';
 		echo '</select><p class="description">' . esc_html__( 'What happens to people who are in none of the groups above. Only applies once groups are set up.', self::TD ) . '</p></td></tr>';
-		self::row_check( 'admin_by_group', __( 'Administrators', self::TD ), __( 'Allow groups to grant and remove the Administrator role', self::TD ), $s['admin_by_group'], __( 'Off (recommended): groups never make anyone an administrator, and existing administrators are left alone.', self::TD ) );
+		self::row_check( 'admin_by_group', __( 'Administrators', self::TD ), __( 'Allow groups to grant and remove the Administrator role', self::TD ), $s['admin_by_group'], __( 'Off (recommended): groups never make anyone an administrator, and existing administrators are left alone. When switched on, you are added to the protected accounts if none of them is an administrator, so that you cannot lock yourself out.', self::TD ) );
 		echo '<tr><th scope="row">' . esc_html__( 'Protected accounts', self::TD ) . '</th><td>';
 		foreach ( get_users( array( 'role' => 'administrator', 'number' => 100, 'fields' => array( 'ID', 'display_name', 'user_login' ) ) ) as $u ) {
 			echo '<label style="display:block"><input type="checkbox" name="protected[]" value="' . (int) $u->ID . '"' . checked( in_array( (int) $u->ID, array_map( 'intval', $s['protected'] ), true ), true, false ) . '> ' . esc_html( $u->display_name . ' (' . $u->user_login . ')' ) . '</label>';
@@ -220,6 +221,11 @@ class LGMW_SSO_Admin {
 		// Single site: the admin notice at the top already says it.
 		if ( null !== $days && $days <= 30 && ( $network || '' === $app_url ) ) {
 			echo '<p style="color:#b32d2e">' . esc_html( self::expiry_text( $days ) ) . '</p>';
+		}
+
+		$ip = LGMW_SSO_Login::client_ip();
+		if ( '' !== $ip && false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			echo '<p style="color:#b32d2e">' . esc_html__( 'This site sees a private IP address for your request, probably that of a proxy or CDN. Failed Microsoft sign-ins are counted per address, so a few failures can then block the sign-in for everybody for 15 minutes. Pass the real visitor address to WordPress (for example with the filter lgmw_sso_client_ip).', self::TD ) . '</p>';
 		}
 
 		/* translators: %d: number of users */
@@ -371,6 +377,9 @@ class LGMW_SSO_Admin {
 		if ( isset( $_GET['lgmw-sso-saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', self::TD ) . '</p></div>';
 		}
+		if ( isset( $_GET['protected-self'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Groups may now change administrators. So that the site keeps an administrator, your account was added to the protected accounts.', self::TD ) . '</p></div>';
+		}
 		if ( isset( $_GET['invalid'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Some entries were not valid IDs and were not saved. An ID looks like 00000000-0000-0000-0000-000000000000.', self::TD ) . '</p></div>';
 		}
@@ -451,10 +460,11 @@ class LGMW_SSO_Admin {
 		$s['auto_create']    = ! empty( $_POST['auto_create'] );
 		$s['block_password'] = ! empty( $_POST['block_password'] );
 		$s['admin_by_group'] = ! empty( $_POST['admin_by_group'] );
+		$s['allow_guests']   = ! empty( $_POST['allow_guests'] );
 		$s['no_group']       = ( isset( $_POST['no_group'] ) && 'deny' === $_POST['no_group'] ) ? 'deny' : 'default';
 
 		$role = sanitize_key( wp_unslash( $_POST['default_role'] ?? 'subscriber' ) );
-		$s['default_role'] = ( isset( $roles[ $role ] ) && 'administrator' !== $role ) ? $role : 'subscriber';
+		$s['default_role'] = ( isset( $roles[ $role ] ) && ! LGMW_SSO_Accounts::is_admin_role( $role ) ) ? $role : 'subscriber';
 
 		$date = sanitize_text_field( wp_unslash( $_POST['transition_until'] ?? '' ) );
 		$s['transition_until'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ? $date : '';
@@ -504,11 +514,35 @@ class LGMW_SSO_Admin {
 		$protected = isset( $_POST['protected'] ) && is_array( $_POST['protected'] ) ? array_map( 'intval', wp_unslash( $_POST['protected'] ) ) : array();
 		$s['protected'] = array_values( array_filter( array_unique( $protected ) ) );
 
+		// With groups allowed to remove the admin role, at least one administrator
+		// must stay out of their reach, otherwise a missing admin row locks everyone out.
+		$self_protected = false;
+		if ( $s['admin_by_group'] ) {
+			$safe = false;
+			foreach ( $s['protected'] as $pid ) {
+				if ( LGMW_SSO_Accounts::is_admin_user( $pid ) ) {
+					$safe = true;
+					break;
+				}
+			}
+			if ( ! $safe ) {
+				$s['protected'][] = get_current_user_id();
+				$self_protected   = true;
+			}
+		}
+
 		LGMW_SSO_Settings::save_site( $s );
 		LGMW_SSO_Log::add( 'settings', get_current_user_id(), 'site' );
 		delete_transient( 'lgmw_sso_found_' . get_current_user_id() );
 
-		wp_safe_redirect( LGMW_SSO_Settings::page_url( $invalid ? array( 'lgmw-sso-saved' => 1, 'invalid' => 1 ) : array( 'lgmw-sso-saved' => 1 ) ) );
+		$args = array( 'lgmw-sso-saved' => 1 );
+		if ( $invalid ) {
+			$args['invalid'] = 1;
+		}
+		if ( $self_protected ) {
+			$args['protected-self'] = 1;
+		}
+		wp_safe_redirect( LGMW_SSO_Settings::page_url( $args ) );
 		exit;
 	}
 

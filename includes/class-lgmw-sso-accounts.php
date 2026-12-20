@@ -5,7 +5,8 @@ defined( 'ABSPATH' ) || exit;
  * Finding, linking and creating WordPress users, and roles from groups.
  *
  * Identity is oid + tid. The e-mail address is only used once, in the
- * optional transition mode, and never for administrators.
+ * optional transition mode, never for guests and never for accounts that
+ * administer any site of the network.
  */
 class LGMW_SSO_Accounts {
 
@@ -32,10 +33,51 @@ class LGMW_SSO_Accounts {
 		return '' !== (string) get_user_meta( $user_id, self::META_OID, true );
 	}
 
-	public static function link( $user_id, $oid, $tid, $how ) {
+	public static function link( $user_id, $oid, $tid, $how, $upn = '' ) {
 		update_user_meta( $user_id, self::META_OID, strtolower( $oid ) );
 		update_user_meta( $user_id, self::META_TID, strtolower( $tid ) );
-		update_user_meta( $user_id, self::META_INFO, array( 't' => time(), 'how' => $how ) );
+		update_user_meta( $user_id, self::META_INFO, array(
+			't'    => time(),
+			'how'  => $how,
+			'upn'  => substr( sanitize_text_field( (string) $upn ), 0, 200 ),
+			'blog' => get_current_blog_id(),
+		) );
+	}
+
+	/** Microsoft user name for display (stored when linking). */
+	public static function linked_upn( $user_id ) {
+		$info = get_user_meta( $user_id, self::META_INFO, true );
+		return is_array( $info ) && ! empty( $info['upn'] ) ? (string) $info['upn'] : '';
+	}
+
+	public static function upn( array $claims ) {
+		return isset( $claims['preferred_username'] ) && is_string( $claims['preferred_username'] ) ? strtolower( trim( $claims['preferred_username'] ) ) : '';
+	}
+
+	/**
+	 * B2B guests: their preferred_username is the home address, not the #EXT# UPN,
+	 * so the user name alone does not tell. The idp claim is only present when the
+	 * account comes from another tenant or a personal Microsoft account; acct = 1
+	 * (optional claim) says the same.
+	 */
+	public static function is_guest( array $claims ) {
+		if ( isset( $claims['acct'] ) && 1 === (int) $claims['acct'] ) {
+			return true;
+		}
+		if ( false !== strpos( self::upn( $claims ), '#ext#' ) ) {
+			return true;
+		}
+		if ( ! isset( $claims['idp'] ) || ! is_string( $claims['idp'] ) || '' === $claims['idp'] ) {
+			return false;
+		}
+		$idp  = strtolower( rtrim( $claims['idp'], '/' ) );
+		$tid  = strtolower( (string) ( $claims['tid'] ?? '' ) );
+		$home = array(
+			strtolower( rtrim( (string) ( $claims['iss'] ?? '' ), '/' ) ),
+			'https://sts.windows.net/' . $tid,
+			'https://login.microsoftonline.com/' . $tid . '/v2.0',
+		);
+		return ! in_array( $idp, $home, true );
 	}
 
 	public static function unlink( $user_id ) {
@@ -44,37 +86,96 @@ class LGMW_SSO_Accounts {
 		delete_user_meta( $user_id, self::META_INFO );
 	}
 
+	/** Capabilities that make a role an administrator role for this plugin. */
+	const ADMIN_CAPS = array( 'manage_options', 'promote_users', 'edit_users', 'create_users', 'delete_users', 'manage_network' );
+
+	/** administrator, or any custom role that can manage the site or its users. */
+	public static function is_admin_role( $slug ) {
+		if ( 'administrator' === $slug ) {
+			return true;
+		}
+		$role = get_role( $slug );
+		if ( ! $role ) {
+			return false;
+		}
+		foreach ( self::ADMIN_CAPS as $cap ) {
+			if ( $role->has_cap( $cap ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Admins on this site (or super admins) are handled with extra care. */
 	public static function is_admin_user( $user_id ) {
 		if ( is_multisite() && is_super_admin( $user_id ) ) {
 			return true;
 		}
 		$user = get_userdata( $user_id );
-		return $user && ( in_array( 'administrator', (array) $user->roles, true ) || user_can( $user, 'manage_options' ) );
+		if ( ! $user ) {
+			return false;
+		}
+		foreach ( (array) $user->roles as $r ) {
+			if ( self::is_admin_role( $r ) ) {
+				return true;
+			}
+		}
+		foreach ( self::ADMIN_CAPS as $cap ) {
+			if ( user_can( $user, $cap ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Admin on this or any other site of the network. */
+	public static function is_admin_anywhere( $user_id ) {
+		if ( self::is_admin_user( $user_id ) ) {
+			return true;
+		}
+		if ( ! is_multisite() ) {
+			return false;
+		}
+		foreach ( array_keys( get_blogs_of_user( $user_id, true ) ) as $blog ) {
+			switch_to_blog( $blog );
+			try {
+				$admin = self::is_admin_user( $user_id );
+			} finally {
+				restore_current_blog();
+			}
+			if ( $admin ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
-	 * Transition mode: link an existing, unlinked, non-admin account whose
-	 * e-mail equals the UPN. Guests (#EXT#) are never matched.
+	 * Transition mode: find an existing, unlinked account whose e-mail equals
+	 * the UPN. Only members of this site, never guests, never anyone who
+	 * administers any site. The caller links only after the role check passed.
 	 */
 	public static function match_by_upn( array $claims ) {
-		if ( ! LGMW_SSO_Settings::transition_active() ) {
+		if ( ! LGMW_SSO_Settings::transition_active() || self::is_guest( $claims ) ) {
 			return 0;
 		}
-		$upn = isset( $claims['preferred_username'] ) && is_string( $claims['preferred_username'] ) ? strtolower( trim( $claims['preferred_username'] ) ) : '';
-		if ( '' === $upn || false !== strpos( $upn, '#ext#' ) || ! is_email( $upn ) ) {
+		$upn = self::upn( $claims );
+		if ( '' === $upn || ! is_email( $upn ) ) {
 			return 0;
 		}
 		$user = get_user_by( 'email', $upn );
-		if ( ! $user || self::is_linked( $user->ID ) || self::is_admin_user( $user->ID ) ) {
+		if ( ! $user || self::is_linked( $user->ID ) ) {
 			return 0;
 		}
-		return (int) $user->ID;
+		if ( is_multisite() && ! is_user_member_of_blog( $user->ID, get_current_blog_id() ) ) {
+			return 0;
+		}
+		return self::is_admin_anywhere( $user->ID ) ? 0 : (int) $user->ID;
 	}
 
 	/** @return int|WP_Error */
 	public static function create( array $claims, $role ) {
-		$upn   = isset( $claims['preferred_username'] ) && is_string( $claims['preferred_username'] ) ? strtolower( trim( $claims['preferred_username'] ) ) : '';
+		$upn   = self::upn( $claims );
 		$email = is_email( $upn ) ? $upn : '';
 		if ( '' === $email || false !== strpos( $upn, '#ext#' ) ) {
 			return new WP_Error( 'lgmw_sso', 'no_email' );
@@ -132,7 +233,7 @@ class LGMW_SSO_Accounts {
 			if ( ! in_array( strtolower( $row[0] ), $hits, true ) ) {
 				continue;
 			}
-			if ( 'administrator' === $row[2] && ! $site['admin_by_group'] ) {
+			if ( self::is_admin_role( $row[2] ) && ! $site['admin_by_group'] ) {
 				continue;
 			}
 			if ( get_role( $row[2] ) ) {
@@ -144,7 +245,7 @@ class LGMW_SSO_Accounts {
 
 	public static function default_role() {
 		$r = LGMW_SSO_Settings::site()['default_role'];
-		return ( 'administrator' !== $r && get_role( $r ) ) ? $r : 'subscriber';
+		return ( get_role( $r ) && ! self::is_admin_role( $r ) ) ? $r : 'subscriber';
 	}
 
 	/** Users whose roles we never change. */
@@ -195,10 +296,49 @@ class LGMW_SSO_Accounts {
 		}
 
 		$user = new WP_User( $user_id );
-		$old  = (array) $user->roles;
-		if ( array( $role ) !== array_values( $old ) ) {
-			$user->set_role( $role );
-			LGMW_SSO_Log::add( 'role', $user_id, implode( ',', $old ) . ' > ' . $role );
+		$old  = array_values( (array) $user->roles );
+		if ( in_array( $role, $old, true ) && 1 === count( array_intersect( $old, self::managed_roles() ) ) ) {
+			return true;
+		}
+		if ( self::is_admin_user( $user_id ) && ! self::is_admin_role( $role ) && self::last_admin( $user_id ) ) {
+			// Never leave a site without an administrator.
+			LGMW_SSO_Log::add( 'error', $user_id, 'last_admin_kept' );
+			return true;
+		}
+		$was_admin = self::is_admin_user( $user_id );
+		// Only roles this plugin hands out are replaced; other roles (shop, forum ...) stay.
+		foreach ( array_intersect( $old, self::managed_roles() ) as $r ) {
+			if ( $r !== $role ) {
+				$user->remove_role( $r );
+			}
+		}
+		if ( ! in_array( $role, $old, true ) ) {
+			$user->add_role( $role );
+		}
+		LGMW_SSO_Log::add( 'role', $user_id, implode( ',', $old ) . ' > ' . $role );
+		if ( $was_admin && ! self::is_admin_user( $user_id ) ) {
+			// Other sessions of a demoted admin end now, not when their cookie runs out.
+			WP_Session_Tokens::get_instance( $user_id )->destroy_all();
+		}
+		return true;
+	}
+
+	/** Roles the group table may set: everything in the table, the default role and the core roles. */
+	public static function managed_roles() {
+		$site  = LGMW_SSO_Settings::site();
+		$roles = array( 'administrator', 'editor', 'author', 'contributor', 'subscriber', $site['default_role'] );
+		foreach ( $site['groups'] as $row ) {
+			$roles[] = $row[2];
+		}
+		return array_values( array_unique( $roles ) );
+	}
+
+	/** Is this user the only administrator of the current site? */
+	public static function last_admin( $user_id ) {
+		foreach ( get_users( array( 'fields' => 'ID', 'number' => 200, 'exclude' => array( (int) $user_id ) ) ) as $other ) {
+			if ( self::is_admin_user( (int) $other ) ) {
+				return false;
+			}
 		}
 		return true;
 	}
