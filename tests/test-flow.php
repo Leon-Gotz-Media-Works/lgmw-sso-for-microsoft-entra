@@ -462,6 +462,44 @@ t( 'N5 upn stored', 'lgmw-sso-test-m1b@example.com' === LGMW_SSO_Accounts::linke
 t( 'N5 mail on transition link', 1 === count( $GLOBALS['t_mails'] ) && 'lgmw-sso-test-m1b@example.com' === $GLOBALS['t_mails'][0]['to'] );
 wp_set_current_user( 0 );
 
+// 0.2.0: "Link by e-mail address" without end date, email claim only with xms_edov.
+t_site( array( 'link_email' => true, 'transition_until' => '', 'auto_create' => false, 'groups' => array(), 'no_group' => 'default' ) );
+t( 'L link_email on', LGMW_SSO_Settings::email_linking() && ! LGMW_SSO_Settings::transition_active() );
+$u_le1 = t_user( 'lgmw-sso-test-le1', 'lgmw-sso-test-le1@example.com', 'subscriber' );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a1', 'lgmw-sso-test-le1@example.com' );
+t( 'L always links by UPN', null !== $r['redirect'] && '00000000-0000-0000-0000-0000000000a1' === get_user_meta( $u_le1, 'lgmw_sso_oid', true ) );
+wp_set_current_user( 0 );
+$u_le2 = t_user( 'lgmw-sso-test-le2', 'lgmw-sso-test-le2@example.com', 'subscriber' );
+$mail_le2 = function () { $GLOBALS['fake']['claims']['email'] = 'LGMW-SSO-TEST-LE2@example.com'; };
+$r = t_flow( '00000000-0000-0000-0000-0000000000a2', 'other-upn@example.com', 'login', array(), $mail_le2 );
+t( 'L email claim ignored without xms_edov', 'not_registered' === $r['error'] && '' === get_user_meta( $u_le2, 'lgmw_sso_oid', true ) );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a2', 'other-upn@example.com', 'login', array(), function () use ( $mail_le2 ) { $mail_le2(); $GLOBALS['fake']['claims']['xms_edov'] = false; } );
+t( 'L email claim ignored with xms_edov false', 'not_registered' === $r['error'] && '' === get_user_meta( $u_le2, 'lgmw_sso_oid', true ) );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a2', 'other-upn@example.com', 'login', array(), function () use ( $mail_le2 ) { $mail_le2(); $GLOBALS['fake']['claims']['xms_edov'] = 'false'; } );
+t( 'L email claim ignored with xms_edov "false"', 'not_registered' === $r['error'] );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a2', 'other-upn@example.com', 'login', array(), function () use ( $mail_le2 ) { $mail_le2(); $GLOBALS['fake']['claims']['xms_edov'] = true; } );
+t( 'L email claim used with xms_edov true', null !== $r['redirect'] && '00000000-0000-0000-0000-0000000000a2' === get_user_meta( $u_le2, 'lgmw_sso_oid', true ) );
+t( 'L stored user name is the UPN', 'other-upn@example.com' === LGMW_SSO_Accounts::linked_upn( $u_le2 ) );
+wp_set_current_user( 0 );
+$u_le3 = t_user( 'lgmw-sso-test-le3', 'lgmw-sso-test-le3@example.com', 'administrator' );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a3', 'lgmw-sso-test-le3@example.com', 'login', array(), function () { $GLOBALS['fake']['claims']['email'] = 'lgmw-sso-test-le3@example.com'; $GLOBALS['fake']['claims']['xms_edov'] = true; } );
+t( 'L admin never linked by e-mail', 'not_registered' === $r['error'] && '' === get_user_meta( $u_le3, 'lgmw_sso_oid', true ) );
+$u_le4 = t_user( 'lgmw-sso-test-le4', 'lgmw-sso-test-le4@example.com', 'subscriber' );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a4', 'lgmw-sso-test-le4@example.com', 'login', array(), function () { $GLOBALS['fake']['claims']['idp'] = 'https://sts.windows.net/99999999-9999-9999-9999-999999999999/'; $GLOBALS['fake']['claims']['email'] = 'lgmw-sso-test-le4@example.com'; $GLOBALS['fake']['claims']['xms_edov'] = true; } );
+t( 'L guest never linked by e-mail', 'guest' === $r['error'] && '' === get_user_meta( $u_le4, 'lgmw_sso_oid', true ) );
+t_site( array( 'link_email' => false ) );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a4', 'lgmw-sso-test-le4@example.com' );
+t( 'L off: not linked', 'not_registered' === $r['error'] && '' === get_user_meta( $u_le4, 'lgmw_sso_oid', true ) );
+t_site( array( 'auto_create' => true ) );
+$r = t_flow( '00000000-0000-0000-0000-0000000000a4', 'lgmw-sso-test-le4@example.com' );
+t( 'L off + create: email_exists', 'email_exists' === $r['error'] && '' === get_user_meta( $u_le4, 'lgmw_sso_oid', true ) );
+t( 'L message points to the profile', false !== stripos( LGMW_SSO_Login::message( 'email_exists' ), 'passw' ) && false === stripos( LGMW_SSO_Login::message( 'email_exists' ), 'admin' ) );
+t_site( array( 'auto_create' => false, 'transition_until' => wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ) ) );
+t( 'L old transition date still counts', LGMW_SSO_Settings::email_linking() );
+t_site( array( 'transition_until' => wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) ) );
+t( 'L expired transition date off', ! LGMW_SSO_Settings::email_linking() );
+t_site( array( 'transition_until' => '' ) );
+wp_set_current_user( 0 );
 // M2: locked account answers the same for right and wrong password.
 t_site( array( 'block_password' => true ) );
 wp_set_password( 'Pass-1234-xyz', $u_sub );

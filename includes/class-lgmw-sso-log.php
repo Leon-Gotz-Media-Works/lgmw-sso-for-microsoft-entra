@@ -38,7 +38,7 @@ class LGMW_SSO_Log {
 		$labels = array(
 			'login'          => __( 'Signed in', 'lgmw-sso-for-microsoft-entra' ),
 			'linked'         => __( 'Account linked', 'lgmw-sso-for-microsoft-entra' ),
-			'linked_email'   => __( 'Account linked by e-mail (transition)', 'lgmw-sso-for-microsoft-entra' ),
+			'linked_email'   => __( 'Account linked by e-mail address', 'lgmw-sso-for-microsoft-entra' ),
 			'unlinked'       => __( 'Link removed', 'lgmw-sso-for-microsoft-entra' ),
 			'created'        => __( 'Account created', 'lgmw-sso-for-microsoft-entra' ),
 			'added_to_site'  => __( 'Added to site', 'lgmw-sso-for-microsoft-entra' ),

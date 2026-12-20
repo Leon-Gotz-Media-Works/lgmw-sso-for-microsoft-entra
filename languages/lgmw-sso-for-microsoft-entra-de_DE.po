@@ -46,9 +46,6 @@ msgstr "Anmeldung mit Passwort"
 msgid "Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)"
 msgstr "Verknüpfte Konten müssen sich mit Microsoft anmelden (gilt nicht für Administratoren und geschützte Konten)"
 
-msgid "Transition until"
-msgstr "Übergang bis"
-
 msgid "Roles from Entra groups"
 msgstr "Rollen aus Entra-Gruppen"
 
@@ -117,9 +114,6 @@ msgstr "Anmeldung für diese Website eingeschaltet"
 
 msgid "Status"
 msgstr "Status"
-
-msgid "Transition mode is on until %s."
-msgstr "Der Übergangsmodus ist bis %s eingeschaltet."
 
 msgid "App registration"
 msgstr "App-Registrierung"
@@ -198,9 +192,6 @@ msgstr "Angemeldet"
 msgid "Account linked"
 msgstr "Konto verknüpft"
 
-msgid "Account linked by e-mail (transition)"
-msgstr "Konto über E-Mail verknüpft (Übergang)"
-
 msgid "Link removed"
 msgstr "Verknüpfung gelöst"
 
@@ -245,9 +236,6 @@ msgstr "Microsoft ist nicht erreichbar. Bitte versuchen Sie es später erneut."
 
 msgid "Your Microsoft account is not linked to an account on this site. Please contact your administrator."
 msgstr "Ihr Microsoft-Konto ist mit keinem Konto auf dieser Website verknüpft. Bitte wenden Sie sich an Ihre Administration."
-
-msgid "There is already an account with your e-mail address. An administrator has to link it to your Microsoft account."
-msgstr "Es gibt bereits ein Konto mit Ihrer E-Mail-Adresse. Die Administration muss es mit Ihrem Microsoft-Konto verknüpfen."
 
 msgid "Your Microsoft account has no access to this site."
 msgstr "Ihr Microsoft-Konto hat keinen Zugang zu dieser Website."
@@ -303,17 +291,11 @@ msgstr "Hier verbinden Sie das Netzwerk mit Ihrer Microsoft-Organisation. Das ge
 msgid "People sign in to this site with their Microsoft work account instead of a separate WordPress password."
 msgstr "Personen melden sich an dieser Website mit ihrem Microsoft-Arbeitskonto an statt mit einem eigenen WordPress-Passwort."
 
-msgid "Existing accounts are linked by their owners under Users > Profile, or automatically during the transition (see below)."
-msgstr "Bestehende Konten verknüpft jede Person selbst unter Benutzer > Profil, oder automatisch während des Übergangs (siehe unten)."
-
 msgid "Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role."
 msgstr "Ohne diesen Haken können sich nur Personen anmelden, deren WordPress-Konto schon verknüpft ist. Neue Konten bekommen ihre Rolle aus den Gruppen unten, sonst die Standardrolle."
 
 msgid "Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well."
 msgstr "Empfohlen, sobald alle verknüpft sind. Für diese Konten sind dann auch „Passwort vergessen“ und Anwendungspasswörter abgeschaltet."
-
-msgid "Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off."
-msgstr "Erleichtert den Umstieg: Bis zu diesem Datum wird, wer sich zum ersten Mal mit Microsoft anmeldet, mit dem bestehenden Konto verknüpft, dessen E-Mail-Adresse dem Microsoft-Benutzernamen entspricht (zum Beispiel name@example.com). Administratoren verknüpfen ihr Konto selbst im Profil. Leer lassen zum Ausschalten."
 
 msgid "Optional. If you add groups here, the role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles stay as they are set in WordPress."
 msgstr "Optional. Sobald hier Gruppen stehen, wird die Rolle bei jeder Anmeldung geprüft. Die erste passende Zeile gilt, setzen Sie die Gruppe mit den meisten Rechten also nach oben. Ohne Zeilen bleiben die Rollen so, wie sie in WordPress eingestellt sind."
@@ -461,9 +443,6 @@ msgstr[1] "Der Clientschlüssel für die Microsoft-Anmeldung läuft in %1$d Tage
 msgid "You can sign in with the \"Sign in with Microsoft\" button on the login page."
 msgstr "Sie können sich auf der Anmeldeseite mit der Schaltfläche „Mit Microsoft anmelden“ anmelden."
 
-msgid "Only the person can link their own account: in their profile, or automatically on first sign-in while the transition is on."
-msgstr "Nur die Person selbst kann ihr Konto verknüpfen: im eigenen Profil oder automatisch bei der ersten Anmeldung, solange der Übergang läuft."
-
 msgid "(deleted)"
 msgstr "(gelöscht)"
 
@@ -520,4 +499,31 @@ msgstr "Bestätigen Sie mit Ihrem Passwort. Danach werden Sie kurz zu Microsoft 
 
 msgid "The password was not correct. Your account was not linked."
 msgstr "Das Passwort war nicht richtig. Ihr Konto wurde nicht verknüpft."
+
+msgid "Existing accounts"
+msgstr "Bestehende Konten"
+
+msgid "Link by e-mail address on first Microsoft sign-in"
+msgstr "Bei der ersten Microsoft-Anmeldung über die E-Mail-Adresse verknüpfen"
+
+msgid "Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Accounts that administer a site are never linked this way: administrators link their account themselves in their profile. The person gets an e-mail about the link."
+msgstr "Wer sich zum ersten Mal mit Microsoft anmeldet, wird mit dem bestehenden Konto verknüpft, dessen E-Mail-Adresse dem Microsoft-Benutzernamen entspricht (zum Beispiel name@example.com). Nur für Mitglieder Ihrer Organisation, die bereits zu dieser Website gehören. Konten, die eine Website verwalten, werden nie auf diesem Weg verknüpft: Administratoren verknüpfen ihr Konto selbst im Profil. Die Person erhält eine E-Mail über die Verknüpfung."
+
+msgid "If the e-mail address in Microsoft differs from the user name, it is used as well, but only if Microsoft confirms that its domain is verified. For that, add the optional claim xms_edov to the ID token in the app registration (Token configuration)."
+msgstr "Weicht die E-Mail-Adresse in Microsoft vom Benutzernamen ab, wird sie ebenfalls verwendet, aber nur, wenn Microsoft bestätigt, dass ihre Domain verifiziert ist. Fügen Sie dazu in der App-Registrierung unter „Tokenkonfiguration“ den optionalen Anspruch xms_edov zum ID-Token hinzu."
+
+msgid "Existing accounts are linked by e-mail address on first sign-in."
+msgstr "Bestehende Konten werden bei der ersten Anmeldung über die E-Mail-Adresse verknüpft."
+
+msgid "Account linked by e-mail address"
+msgstr "Konto über E-Mail-Adresse verknüpft"
+
+msgid "There is already an account with your e-mail address. Sign in once with your password and link it to Microsoft in your profile."
+msgstr "Es gibt bereits ein Konto mit Ihrer E-Mail-Adresse. Melden Sie sich einmal mit Ihrem Passwort an und verknüpfen Sie es in Ihrem Profil mit Microsoft."
+
+msgid "Existing accounts are linked by their owners under Users > Profile, or automatically by e-mail address (see below)."
+msgstr "Bestehende Konten verknüpft jede Person selbst unter Benutzer > Profil, oder automatisch über die E-Mail-Adresse (siehe unten)."
+
+msgid "Only the person can link their own account: in their profile, or automatically on first sign-in if linking by e-mail address is on."
+msgstr "Nur die Person selbst kann ihr Konto verknüpfen: im eigenen Profil oder automatisch bei der ersten Anmeldung, wenn die Verknüpfung über die E-Mail-Adresse eingeschaltet ist."
 
