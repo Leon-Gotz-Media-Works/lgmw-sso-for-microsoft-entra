@@ -3,3 +3,4 @@
 .github export-ignore
 tools export-ignore
 tests export-ignore
+*.mo binary
