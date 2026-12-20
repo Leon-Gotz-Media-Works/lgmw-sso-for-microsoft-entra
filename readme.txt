@@ -1,10 +1,10 @@
 === LGMW SSO for Microsoft Entra ID ===
-Contributors: goetzvb
+Contributors: lgmw
 Tags: sso, microsoft, entra id, azure ad, login
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ This plugin connects to Microsoft to sign people in. Nothing is sent before some
 Microsoft services agreement: https://www.microsoft.com/servicesagreement
 Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
 
-The plugin stores per user: Microsoft object ID, tenant ID and the time of linking. The log keeps time, event, user ID and a short code for 90 days, without names, e-mail addresses or tokens.
+The plugin stores per user: Microsoft object ID, tenant ID, the Microsoft user name (preferred_username), the time and way of linking and the site where it happened. When an account is linked, the person gets an e-mail at the address of their WordPress account (sent through the site's normal mail setup). The log keeps time, event, user ID and a short code for 90 days, without names, e-mail addresses, IP addresses or tokens. Failed sign-ins are counted per IP address for up to 15 minutes; the address is stored only as a keyed hash. Tokens from Microsoft and group memberships are not stored. During sign-in a cookie (lgmw_sso_state) holds a random value for up to 10 minutes.
 
 == Installation ==
 
@@ -81,6 +81,11 @@ Sign-in with Microsoft fails with a message. If groups are configured and cannot
 Please do not post it in the support forum. Report it privately as described in SECURITY.md in the GitHub repository: https://github.com/Leon-Gotz-Media-Works/lgmw-sso-for-microsoft-entra/security
 
 == Changelog ==
+
+= 0.1.1 =
+* Plugin URI points to the GitHub repository.
+* readme: complete list of stored data, security contact, contributor.
+* Text domain as a plain string everywhere, "Tested up to" only in readme.txt, sign-in code sanitized (Plugin Check).
 
 = 0.1.0 =
 * First version.

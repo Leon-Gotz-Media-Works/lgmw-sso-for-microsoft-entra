@@ -7,7 +7,6 @@ defined( 'ABSPATH' ) || exit;
  */
 class LGMW_SSO_Admin {
 
-	const TD = 'lgmw-sso-for-microsoft-entra';
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
@@ -22,22 +21,22 @@ class LGMW_SSO_Admin {
 	}
 
 	public static function menu() {
-		add_options_page( __( 'Microsoft Entra ID', self::TD ), __( 'Microsoft Entra ID', self::TD ), 'manage_options', 'lgmw-sso', array( __CLASS__, 'site_page' ) );
+		add_options_page( __( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ), __( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ), 'manage_options', 'lgmw-sso', array( __CLASS__, 'site_page' ) );
 	}
 
 	public static function network_menu() {
 		if ( LGMW_SSO_Settings::network_mode() ) {
-			add_submenu_page( 'settings.php', __( 'Microsoft Entra ID', self::TD ), __( 'Microsoft Entra ID', self::TD ), 'manage_network_options', 'lgmw-sso', array( __CLASS__, 'network_page' ) );
+			add_submenu_page( 'settings.php', __( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ), __( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ), 'manage_network_options', 'lgmw-sso', array( __CLASS__, 'network_page' ) );
 		}
 	}
 
 	public static function action_link( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( LGMW_SSO_Settings::page_url() ) . '">' . esc_html__( 'Settings', self::TD ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( LGMW_SSO_Settings::page_url() ) . '">' . esc_html__( 'Settings', 'lgmw-sso-for-microsoft-entra' ) . '</a>' );
 		return $links;
 	}
 
 	public static function network_action_link( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( LGMW_SSO_Settings::network_page_url() ) . '">' . esc_html__( 'Settings', self::TD ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( LGMW_SSO_Settings::network_page_url() ) . '">' . esc_html__( 'Settings', 'lgmw-sso-for-microsoft-entra' ) . '</a>' );
 		return $links;
 	}
 
@@ -47,9 +46,9 @@ class LGMW_SSO_Admin {
 		if ( ! current_user_can( 'manage_network_options' ) ) {
 			return;
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'Microsoft Entra ID', self::TD ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ) . '</h1>';
 		self::notice();
-		echo '<p>' . esc_html__( 'Here you connect the network with your Microsoft organization. This is done once and applies to all sites. Each site then switches Microsoft sign-in on by itself and decides which groups get which role.', self::TD ) . '</p>';
+		echo '<p>' . esc_html__( 'Here you connect the network with your Microsoft organization. This is done once and applies to all sites. Each site then switches Microsoft sign-in on by itself and decides which groups get which role.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		self::app_form( true );
 		self::sites_table();
 		echo '</div>';
@@ -60,9 +59,9 @@ class LGMW_SSO_Admin {
 			return;
 		}
 		$s = LGMW_SSO_Settings::site();
-		echo '<div class="wrap"><h1>' . esc_html__( 'Microsoft Entra ID', self::TD ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ) . '</h1>';
 		self::notice();
-		echo '<p>' . esc_html__( 'People sign in to this site with their Microsoft work account instead of a separate WordPress password.', self::TD ) . '</p>';
+		echo '<p>' . esc_html__( 'People sign in to this site with their Microsoft work account instead of a separate WordPress password.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		self::status();
 
 		if ( ! LGMW_SSO_Settings::network_mode() ) {
@@ -75,64 +74,64 @@ class LGMW_SSO_Admin {
 		echo '<input type="hidden" name="action" value="lgmw_sso_save_site">';
 		wp_nonce_field( 'lgmw_sso_save_site' );
 
-		echo '<h2>' . esc_html__( 'Sign-in on this site', self::TD ) . '</h2><table class="form-table" role="presentation">';
-		self::row_check( 'enabled', __( 'Microsoft sign-in', self::TD ), __( 'Show the "Sign in with Microsoft" button on the login page', self::TD ), $s['enabled'], __( 'Existing accounts are linked by their owners under Users > Profile, or automatically during the transition (see below).', self::TD ) );
-		self::row_check( 'auto_create', __( 'New accounts', self::TD ), __( 'Create an account on first sign-in if none is linked yet', self::TD ), $s['auto_create'], __( 'Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role.', self::TD ) );
+		echo '<h2>' . esc_html__( 'Sign-in on this site', 'lgmw-sso-for-microsoft-entra' ) . '</h2><table class="form-table" role="presentation">';
+		self::row_check( 'enabled', __( 'Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Show the "Sign in with Microsoft" button on the login page', 'lgmw-sso-for-microsoft-entra' ), $s['enabled'], __( 'Existing accounts are linked by their owners under Users > Profile, or automatically during the transition (see below).', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_check( 'auto_create', __( 'New accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Create an account on first sign-in if none is linked yet', 'lgmw-sso-for-microsoft-entra' ), $s['auto_create'], __( 'Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role.', 'lgmw-sso-for-microsoft-entra' ) );
 
-		echo '<tr><th scope="row"><label for="lgmw-sso-default-role">' . esc_html__( 'Default role', self::TD ) . '</label></th><td><select id="lgmw-sso-default-role" name="default_role">';
+		echo '<tr><th scope="row"><label for="lgmw-sso-default-role">' . esc_html__( 'Default role', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td><select id="lgmw-sso-default-role" name="default_role">';
 		foreach ( $roles as $slug => $name ) {
 			if ( LGMW_SSO_Accounts::is_admin_role( $slug ) ) {
 				continue;
 			}
 			echo '<option value="' . esc_attr( $slug ) . '"' . selected( $s['default_role'], $slug, false ) . '>' . esc_html( $name ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'For new accounts, and for people in none of the groups below if that is allowed.', self::TD ) . '</p></td></tr>';
+		echo '</select><p class="description">' . esc_html__( 'For new accounts, and for people in none of the groups below if that is allowed.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 
-		self::row_check( 'block_password', __( 'Password sign-in', self::TD ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', self::TD ), $s['block_password'], __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well.', self::TD ) );
+		self::row_check( 'block_password', __( 'Password sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', 'lgmw-sso-for-microsoft-entra' ), $s['block_password'], __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well.', 'lgmw-sso-for-microsoft-entra' ) );
 
-		echo '<tr><th scope="row"><label for="lgmw-sso-transition">' . esc_html__( 'Transition until', self::TD ) . '</label></th><td>';
+		echo '<tr><th scope="row"><label for="lgmw-sso-transition">' . esc_html__( 'Transition until', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td>';
 		echo '<input type="date" id="lgmw-sso-transition" name="transition_until" value="' . esc_attr( $s['transition_until'] ) . '">';
-		echo '<p class="description">' . esc_html__( 'Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off.', self::TD ) . '</p></td></tr>';
-		self::row_check( 'allow_guests', __( 'Guests', self::TD ), __( 'Allow guest accounts from other organizations', self::TD ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', self::TD ) );
+		echo '<p class="description">' . esc_html__( 'Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		self::row_check( 'allow_guests', __( 'Guests', 'lgmw-sso-for-microsoft-entra' ), __( 'Allow guest accounts from other organizations', 'lgmw-sso-for-microsoft-entra' ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</table>';
 
 		// Groups.
-		echo '<h2>' . esc_html__( 'Roles from Entra groups', self::TD ) . '</h2>';
-		echo '<p>' . esc_html__( 'Optional. If you add groups here, the role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles stay as they are set in WordPress.', self::TD ) . '</p>';
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th style="width:70px">' . esc_html__( 'Order', self::TD ) . '</th><th>' . esc_html__( 'Group', self::TD ) . '</th><th>' . esc_html__( 'Role', self::TD ) . '</th><th style="width:80px">' . esc_html__( 'Remove', self::TD ) . '</th></tr></thead><tbody>';
+		echo '<h2>' . esc_html__( 'Roles from Entra groups', 'lgmw-sso-for-microsoft-entra' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Optional. If you add groups here, the role is checked on every sign-in. The first matching row wins, so put the group with the most rights at the top. Without any rows, roles stay as they are set in WordPress.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th style="width:70px">' . esc_html__( 'Order', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Group', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Role', 'lgmw-sso-for-microsoft-entra' ) . '</th><th style="width:80px">' . esc_html__( 'Remove', 'lgmw-sso-for-microsoft-entra' ) . '</th></tr></thead><tbody>';
 		foreach ( $s['groups'] as $i => $row ) {
-			echo '<tr><td><input type="number" class="small-text" name="groups[' . (int) $i . '][order]" value="' . (int) ( $i + 1 ) . '" aria-label="' . esc_attr__( 'Order', self::TD ) . '"></td>';
-			echo '<td><input type="text" class="regular-text" name="groups[' . (int) $i . '][name]" value="' . esc_attr( $row[1] ) . '" aria-label="' . esc_attr__( 'Name', self::TD ) . '"><br><code>' . esc_html( $row[0] ) . '</code><input type="hidden" name="groups[' . (int) $i . '][id]" value="' . esc_attr( $row[0] ) . '"></td>';
+			echo '<tr><td><input type="number" class="small-text" name="groups[' . (int) $i . '][order]" value="' . (int) ( $i + 1 ) . '" aria-label="' . esc_attr__( 'Order', 'lgmw-sso-for-microsoft-entra' ) . '"></td>';
+			echo '<td><input type="text" class="regular-text" name="groups[' . (int) $i . '][name]" value="' . esc_attr( $row[1] ) . '" aria-label="' . esc_attr__( 'Name', 'lgmw-sso-for-microsoft-entra' ) . '"><br><code>' . esc_html( $row[0] ) . '</code><input type="hidden" name="groups[' . (int) $i . '][id]" value="' . esc_attr( $row[0] ) . '"></td>';
 			echo '<td>' . self::role_select( 'groups[' . (int) $i . '][role]', $row[2], $roles ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in role_select
-			echo '<td><input type="checkbox" name="groups[' . (int) $i . '][remove]" value="1" aria-label="' . esc_attr__( 'Remove', self::TD ) . '"></td></tr>';
+			echo '<td><input type="checkbox" name="groups[' . (int) $i . '][remove]" value="1" aria-label="' . esc_attr__( 'Remove', 'lgmw-sso-for-microsoft-entra' ) . '"></td></tr>';
 		}
 		if ( ! $s['groups'] ) {
-			echo '<tr><td colspan="4">' . esc_html__( 'No groups yet. Use the search below to add one.', self::TD ) . '</td></tr>';
+			echo '<tr><td colspan="4">' . esc_html__( 'No groups yet. Use the search below to add one.', 'lgmw-sso-for-microsoft-entra' ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 
-		echo '<h3>' . esc_html__( 'Add groups', self::TD ) . '</h3>';
+		echo '<h3>' . esc_html__( 'Add groups', 'lgmw-sso-for-microsoft-entra' ) . '</h3>';
 		if ( $complete ) {
 			// The search field belongs to the separate form below (form attribute), so it can sit here.
-			echo '<p><input type="search" form="lgmw-sso-find" name="term" class="regular-text" required maxlength="100" aria-label="' . esc_attr__( 'Group name', self::TD ) . '" placeholder="' . esc_attr__( 'Group name', self::TD ) . '"> ';
-			echo '<button type="submit" form="lgmw-sso-find" class="button">' . esc_html__( 'Search at Microsoft', self::TD ) . '</button></p>';
-			echo '<p class="description">' . esc_html__( 'You will be sent to Microsoft briefly and come back here with the results. The app needs the permission GroupMember.Read.All with admin consent (see the guide on the app registration page).', self::TD ) . '</p>';
+			echo '<p><input type="search" form="lgmw-sso-find" name="term" class="regular-text" required maxlength="100" aria-label="' . esc_attr__( 'Group name', 'lgmw-sso-for-microsoft-entra' ) . '" placeholder="' . esc_attr__( 'Group name', 'lgmw-sso-for-microsoft-entra' ) . '"> ';
+			echo '<button type="submit" form="lgmw-sso-find" class="button">' . esc_html__( 'Search at Microsoft', 'lgmw-sso-for-microsoft-entra' ) . '</button></p>';
+			echo '<p class="description">' . esc_html__( 'You will be sent to Microsoft briefly and come back here with the results. The app needs the permission GroupMember.Read.All with admin consent (see the guide on the app registration page).', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		} else {
-			echo '<p>' . esc_html__( 'Available once the app registration is complete.', self::TD ) . '</p>';
+			echo '<p>' . esc_html__( 'Available once the app registration is complete.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		}
 
 		$found = get_transient( 'lgmw_sso_found_' . get_current_user_id() );
 		if ( is_array( $found ) && isset( $_GET['lgmw-sso-found'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			echo '<h4>' . esc_html__( 'Search results', self::TD ) . '</h4>';
+			echo '<h4>' . esc_html__( 'Search results', 'lgmw-sso-for-microsoft-entra' ) . '</h4>';
 			if ( isset( $found['error'] ) ) {
-				echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The groups could not be loaded. The app probably lacks the permission GroupMember.Read.All or the admin consent for it.', self::TD ) . '</p></div>';
+				echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The groups could not be loaded. The app probably lacks the permission GroupMember.Read.All or the admin consent for it.', 'lgmw-sso-for-microsoft-entra' ) . '</p></div>';
 			} elseif ( empty( $found['groups'] ) ) {
-				echo '<p>' . esc_html__( 'No groups found. The search looks for names that start with the words you entered.', self::TD ) . '</p>';
+				echo '<p>' . esc_html__( 'No groups found. The search looks for names that start with the words you entered.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			} else {
-				echo '<p><strong>' . esc_html__( 'Tick the groups you want, choose a role and click "Save changes" at the bottom.', self::TD ) . '</strong></p>';
-				echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th style="width:70px">' . esc_html__( 'Add', self::TD ) . '</th><th>' . esc_html__( 'Group', self::TD ) . '</th><th>' . esc_html__( 'Role', self::TD ) . '</th></tr></thead><tbody>';
+				echo '<p><strong>' . esc_html__( 'Tick the groups you want, choose a role and click "Save changes" at the bottom.', 'lgmw-sso-for-microsoft-entra' ) . '</strong></p>';
+				echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th style="width:70px">' . esc_html__( 'Add', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Group', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Role', 'lgmw-sso-for-microsoft-entra' ) . '</th></tr></thead><tbody>';
 				foreach ( $found['groups'] as $j => $g ) {
-					echo '<tr><td><input type="checkbox" name="add[' . (int) $j . '][on]" value="1" aria-label="' . esc_attr__( 'Add', self::TD ) . '"><input type="hidden" name="add[' . (int) $j . '][id]" value="' . esc_attr( $g[0] ) . '"><input type="hidden" name="add[' . (int) $j . '][name]" value="' . esc_attr( $g[1] ) . '"></td>';
+					echo '<tr><td><input type="checkbox" name="add[' . (int) $j . '][on]" value="1" aria-label="' . esc_attr__( 'Add', 'lgmw-sso-for-microsoft-entra' ) . '"><input type="hidden" name="add[' . (int) $j . '][id]" value="' . esc_attr( $g[0] ) . '"><input type="hidden" name="add[' . (int) $j . '][name]" value="' . esc_attr( $g[1] ) . '"></td>';
 					echo '<td>' . esc_html( $g[1] ) . '<br><code>' . esc_html( $g[0] ) . '</code></td>';
 					echo '<td>' . self::role_select( 'add[' . (int) $j . '][role]', 'subscriber', $roles ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				}
@@ -140,26 +139,26 @@ class LGMW_SSO_Admin {
 			}
 		}
 
-		echo '<details style="margin:1em 0"><summary>' . esc_html__( 'Add a group by its object ID instead', self::TD ) . '</summary>';
-		echo '<p class="description">' . esc_html__( 'In the Microsoft Entra admin center under Groups > All groups, open the group and copy the object ID.', self::TD ) . '</p>';
-		echo '<p><input type="text" class="regular-text code" name="new_id" placeholder="00000000-0000-0000-0000-000000000000" aria-label="' . esc_attr__( 'Object ID of the group', self::TD ) . '"> ';
-		echo '<input type="text" class="regular-text" name="new_name" placeholder="' . esc_attr__( 'Name (for you)', self::TD ) . '" aria-label="' . esc_attr__( 'Name', self::TD ) . '"> ';
+		echo '<details style="margin:1em 0"><summary>' . esc_html__( 'Add a group by its object ID instead', 'lgmw-sso-for-microsoft-entra' ) . '</summary>';
+		echo '<p class="description">' . esc_html__( 'In the Microsoft Entra admin center under Groups > All groups, open the group and copy the object ID.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+		echo '<p><input type="text" class="regular-text code" name="new_id" placeholder="00000000-0000-0000-0000-000000000000" aria-label="' . esc_attr__( 'Object ID of the group', 'lgmw-sso-for-microsoft-entra' ) . '"> ';
+		echo '<input type="text" class="regular-text" name="new_name" placeholder="' . esc_attr__( 'Name (for you)', 'lgmw-sso-for-microsoft-entra' ) . '" aria-label="' . esc_attr__( 'Name', 'lgmw-sso-for-microsoft-entra' ) . '"> ';
 		echo self::role_select( 'new_role', 'subscriber', $roles ) . '</p></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		echo '<table class="form-table" role="presentation">';
-		echo '<tr><th scope="row"><label for="lgmw-sso-no-group">' . esc_html__( 'In no group', self::TD ) . '</label></th><td><select id="lgmw-sso-no-group" name="no_group">';
-		echo '<option value="default"' . selected( $s['no_group'], 'default', false ) . '>' . esc_html__( 'Give the default role', self::TD ) . '</option>';
-		echo '<option value="deny"' . selected( $s['no_group'], 'deny', false ) . '>' . esc_html__( 'Refuse sign-in', self::TD ) . '</option>';
-		echo '</select><p class="description">' . esc_html__( 'What happens to people who are in none of the groups above. Only applies once groups are set up.', self::TD ) . '</p></td></tr>';
-		self::row_check( 'admin_by_group', __( 'Administrators', self::TD ), __( 'Allow groups to grant and remove the Administrator role', self::TD ), $s['admin_by_group'], __( 'Off (recommended): groups never make anyone an administrator, and existing administrators are left alone. When switched on, you are added to the protected accounts if none of them is an administrator, so that you cannot lock yourself out.', self::TD ) );
-		echo '<tr><th scope="row">' . esc_html__( 'Protected accounts', self::TD ) . '</th><td>';
+		echo '<tr><th scope="row"><label for="lgmw-sso-no-group">' . esc_html__( 'In no group', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td><select id="lgmw-sso-no-group" name="no_group">';
+		echo '<option value="default"' . selected( $s['no_group'], 'default', false ) . '>' . esc_html__( 'Give the default role', 'lgmw-sso-for-microsoft-entra' ) . '</option>';
+		echo '<option value="deny"' . selected( $s['no_group'], 'deny', false ) . '>' . esc_html__( 'Refuse sign-in', 'lgmw-sso-for-microsoft-entra' ) . '</option>';
+		echo '</select><p class="description">' . esc_html__( 'What happens to people who are in none of the groups above. Only applies once groups are set up.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		self::row_check( 'admin_by_group', __( 'Administrators', 'lgmw-sso-for-microsoft-entra' ), __( 'Allow groups to grant and remove the Administrator role', 'lgmw-sso-for-microsoft-entra' ), $s['admin_by_group'], __( 'Off (recommended): groups never make anyone an administrator, and existing administrators are left alone. When switched on, you are added to the protected accounts if none of them is an administrator, so that you cannot lock yourself out.', 'lgmw-sso-for-microsoft-entra' ) );
+		echo '<tr><th scope="row">' . esc_html__( 'Protected accounts', 'lgmw-sso-for-microsoft-entra' ) . '</th><td>';
 		foreach ( get_users( array( 'role' => 'administrator', 'number' => 100, 'fields' => array( 'ID', 'display_name', 'user_login' ) ) ) as $u ) {
 			echo '<label style="display:block"><input type="checkbox" name="protected[]" value="' . (int) $u->ID . '"' . checked( in_array( (int) $u->ID, array_map( 'intval', $s['protected'] ), true ), true, false ) . '> ' . esc_html( $u->display_name . ' (' . $u->user_login . ')' ) . '</label>';
 		}
-		echo '<p class="description">' . esc_html__( 'Roles of these accounts are never changed and they can always use their password. Keep at least one emergency administrator here.', self::TD ) . '</p></td></tr>';
+		echo '<p class="description">' . esc_html__( 'Roles of these accounts are never changed and they can always use their password. Keep at least one emergency administrator here.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 		echo '</table>';
 
-		submit_button( __( 'Save changes', self::TD ) );
+		submit_button( __( 'Save changes', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</form>';
 
 		if ( $complete ) {
@@ -188,11 +187,11 @@ class LGMW_SSO_Admin {
 		) ) );
 
 		$items = array(
-			array( $ids, __( 'Tenant and client ID entered', self::TD ) ),
-			array( $secret, __( 'Client secret stored', self::TD ) ),
-			array( $enabled, __( 'Sign-in switched on for this site', self::TD ) ),
+			array( $ids, __( 'Tenant and client ID entered', 'lgmw-sso-for-microsoft-entra' ) ),
+			array( $secret, __( 'Client secret stored', 'lgmw-sso-for-microsoft-entra' ) ),
+			array( $enabled, __( 'Sign-in switched on for this site', 'lgmw-sso-for-microsoft-entra' ) ),
 		);
-		echo '<div class="card" style="max-width:900px"><h2>' . esc_html__( 'Status', self::TD ) . '</h2><ul>';
+		echo '<div class="card" style="max-width:900px"><h2>' . esc_html__( 'Status', 'lgmw-sso-for-microsoft-entra' ) . '</h2><ul>';
 		foreach ( $items as $it ) {
 			echo '<li>' . ( $it[0] ? '<span class="dashicons dashicons-yes" style="color:#008a20"></span> ' : '<span class="dashicons dashicons-minus" style="color:#b32d2e"></span> ' ) . esc_html( $it[1] ) . '</li>';
 		}
@@ -203,17 +202,17 @@ class LGMW_SSO_Admin {
 		if ( ! $ids || ! $secret ) {
 			if ( $network ) {
 				$next = $app_url
-					? sprintf( '%s <a href="%s">%s</a>', esc_html__( 'Next step: the app registration is entered once for the whole network.', self::TD ), esc_url( $app_url ), esc_html__( 'Open Network Admin > Settings > Microsoft Entra ID', self::TD ) )
-					: esc_html__( 'Next step: a network administrator has to enter the app registration under Network Admin > Settings > Microsoft Entra ID.', self::TD );
+					? sprintf( '%s <a href="%s">%s</a>', esc_html__( 'Next step: the app registration is entered once for the whole network.', 'lgmw-sso-for-microsoft-entra' ), esc_url( $app_url ), esc_html__( 'Open Network Admin > Settings > Microsoft Entra ID', 'lgmw-sso-for-microsoft-entra' ) )
+					: esc_html__( 'Next step: a network administrator has to enter the app registration under Network Admin > Settings > Microsoft Entra ID.', 'lgmw-sso-for-microsoft-entra' );
 			} else {
-				$next = esc_html__( 'Next step: fill in the app registration below. The guide there shows where to find each value.', self::TD );
+				$next = esc_html__( 'Next step: fill in the app registration below. The guide there shows where to find each value.', 'lgmw-sso-for-microsoft-entra' );
 			}
 		} elseif ( ! $enabled ) {
-			$next = esc_html__( 'Next step: tick "Microsoft sign-in" below and save.', self::TD );
+			$next = esc_html__( 'Next step: tick "Microsoft sign-in" below and save.', 'lgmw-sso-for-microsoft-entra' );
 		} elseif ( ! $linked ) {
-			$next = esc_html__( 'Ready. Next step: link your own account under Users > Profile, then try "Sign in with Microsoft" in a private browser window.', self::TD );
+			$next = esc_html__( 'Ready. Next step: link your own account under Users > Profile, then try "Sign in with Microsoft" in a private browser window.', 'lgmw-sso-for-microsoft-entra' );
 		} else {
-			$next = esc_html__( 'Ready. The login page shows the "Sign in with Microsoft" button.', self::TD );
+			$next = esc_html__( 'Ready. The login page shows the "Sign in with Microsoft" button.', 'lgmw-sso-for-microsoft-entra' );
 		}
 		echo '<p><strong>' . $next . '</strong></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts
 
@@ -225,14 +224,14 @@ class LGMW_SSO_Admin {
 
 		$ip = LGMW_SSO_Login::client_ip();
 		if ( '' !== $ip && false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-			echo '<p style="color:#b32d2e">' . esc_html__( 'This site sees a private IP address for your request, probably that of a proxy or CDN. Failed Microsoft sign-ins are counted per address, so a few failures can then block the sign-in for everybody for 15 minutes. Pass the real visitor address to WordPress (for example with the filter lgmw_sso_client_ip).', self::TD ) . '</p>';
+			echo '<p style="color:#b32d2e">' . esc_html__( 'This site sees a private IP address for your request, probably that of a proxy or CDN. Failed Microsoft sign-ins are counted per address, so a few failures can then block the sign-in for everybody for 15 minutes. Pass the real visitor address to WordPress (for example with the filter lgmw_sso_client_ip).', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		}
 
 		/* translators: %d: number of users */
-		echo '<p>' . esc_html( sprintf( _n( '%d account is linked to Microsoft.', '%d accounts are linked to Microsoft.', $linked, self::TD ), $linked ) ) . '</p>';
+		echo '<p>' . esc_html( sprintf( _n( '%d account is linked to Microsoft.', '%d accounts are linked to Microsoft.', $linked, 'lgmw-sso-for-microsoft-entra' ), $linked ) ) . '</p>';
 		if ( LGMW_SSO_Settings::transition_active() ) {
 			/* translators: %s: date */
-			echo '<p>' . esc_html( sprintf( __( 'Transition mode is on until %s.', self::TD ), date_i18n( get_option( 'date_format' ), strtotime( LGMW_SSO_Settings::site()['transition_until'] ) ) ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( __( 'Transition mode is on until %s.', 'lgmw-sso-for-microsoft-entra' ), date_i18n( get_option( 'date_format' ), strtotime( LGMW_SSO_Settings::site()['transition_until'] ) ) ) ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -240,33 +239,33 @@ class LGMW_SSO_Admin {
 	/** Step-by-step guide for the Microsoft side. Open while the registration is incomplete. */
 	private static function guide( $network ) {
 		$uris = LGMW_SSO_Settings::all_redirect_uris();
-		echo '<details class="card" style="max-width:900px"' . ( LGMW_SSO_Settings::app_complete() ? '' : ' open' ) . '><summary style="cursor:pointer"><strong>' . esc_html__( 'Guide: register the app at Microsoft', self::TD ) . '</strong></summary><ol>';
+		echo '<details class="card" style="max-width:900px"' . ( LGMW_SSO_Settings::app_complete() ? '' : ' open' ) . '><summary style="cursor:pointer"><strong>' . esc_html__( 'Guide: register the app at Microsoft', 'lgmw-sso-for-microsoft-entra' ) . '</strong></summary><ol>';
 		echo '<li>' . sprintf(
 			/* translators: %s: link to the Microsoft Entra admin center */
-			esc_html__( 'Open the %s and sign in as an administrator of your organization.', self::TD ),
-			'<a href="https://entra.microsoft.com/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Microsoft Entra admin center', self::TD ) . '</a>'
+			esc_html__( 'Open the %s and sign in as an administrator of your organization.', 'lgmw-sso-for-microsoft-entra' ),
+			'<a href="https://entra.microsoft.com/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Microsoft Entra admin center', 'lgmw-sso-for-microsoft-entra' ) . '</a>'
 		) . '</li>';
-		echo '<li>' . esc_html__( 'Go to Entra ID > App registrations > New registration. Name: for example the name of this website. Supported account types: single tenant only (accounts in this organizational directory only).', self::TD ) . '</li>';
-		echo '<li>' . esc_html__( 'Redirect URI: choose the platform "Web" and enter this address:', self::TD );
+		echo '<li>' . esc_html__( 'Go to Entra ID > App registrations > New registration. Name: for example the name of this website. Supported account types: single tenant only (accounts in this organizational directory only).', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
+		echo '<li>' . esc_html__( 'Redirect URI: choose the platform "Web" and enter this address:', 'lgmw-sso-for-microsoft-entra' );
 		if ( count( $uris ) > 1 ) {
-			echo '<br><textarea class="large-text code" rows="' . (int) min( 8, count( $uris ) ) . '" readonly onclick="this.select()" aria-label="' . esc_attr__( 'Redirect URIs', self::TD ) . '">' . esc_textarea( implode( "\n", $uris ) ) . '</textarea>';
-			echo '<br><span class="description">' . esc_html__( 'Enter the first address there. Add the others afterwards under Authentication > Redirect URI configuration. Only sites listed there can offer Microsoft sign-in; new sites appear here automatically.', self::TD ) . '</span>';
+			echo '<br><textarea class="large-text code" rows="' . (int) min( 8, count( $uris ) ) . '" readonly onclick="this.select()" aria-label="' . esc_attr__( 'Redirect URIs', 'lgmw-sso-for-microsoft-entra' ) . '">' . esc_textarea( implode( "\n", $uris ) ) . '</textarea>';
+			echo '<br><span class="description">' . esc_html__( 'Enter the first address there. Add the others afterwards under Authentication > Redirect URI configuration. Only sites listed there can offer Microsoft sign-in; new sites appear here automatically.', 'lgmw-sso-for-microsoft-entra' ) . '</span>';
 		} else {
-			echo '<br><input type="text" class="large-text code" readonly onclick="this.select()" value="' . esc_attr( $uris[0] ) . '" aria-label="' . esc_attr__( 'Redirect URI', self::TD ) . '">';
+			echo '<br><input type="text" class="large-text code" readonly onclick="this.select()" value="' . esc_attr( $uris[0] ) . '" aria-label="' . esc_attr__( 'Redirect URI', 'lgmw-sso-for-microsoft-entra' ) . '">';
 		}
 		echo '</li>';
-		echo '<li>' . esc_html__( 'Click "Register". On the overview page of the app, copy the "Directory (tenant) ID" and the "Application (client) ID" into the fields below.', self::TD ) . '</li>';
-		echo '<li>' . esc_html__( 'Certificates & secrets > New client secret. Copy the entry in the "Value" column right away, not the "Secret ID": the value is shown only once. Enter it below together with the expiry date.', self::TD ) . '</li>';
-		echo '<li>' . esc_html__( 'Only needed for roles from groups: API permissions > Add a permission > Microsoft Graph > Delegated permissions > GroupMember.Read.All, then click "Grant admin consent".', self::TD ) . '</li>';
+		echo '<li>' . esc_html__( 'Click "Register". On the overview page of the app, copy the "Directory (tenant) ID" and the "Application (client) ID" into the fields below.', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
+		echo '<li>' . esc_html__( 'Certificates & secrets > New client secret. Copy the entry in the "Value" column right away, not the "Secret ID": the value is shown only once. Enter it below together with the expiry date.', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
+		echo '<li>' . esc_html__( 'Only needed for roles from groups: API permissions > Add a permission > Microsoft Graph > Delegated permissions > GroupMember.Read.All, then click "Grant admin consent".', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
 		echo '<li>' . ( $network
-			? esc_html__( 'Save here. Then switch Microsoft sign-in on for each site under Settings > Microsoft Entra ID.', self::TD )
-			: esc_html__( 'Save here. Then switch Microsoft sign-in on further down this page.', self::TD ) ) . '</li>';
+			? esc_html__( 'Save here. Then switch Microsoft sign-in on for each site under Settings > Microsoft Entra ID.', 'lgmw-sso-for-microsoft-entra' )
+			: esc_html__( 'Save here. Then switch Microsoft sign-in on further down this page.', 'lgmw-sso-for-microsoft-entra' ) ) . '</li>';
 		echo '</ol></details>';
 	}
 
 	private static function app_form( $network ) {
 		$app = LGMW_SSO_Settings::app();
-		echo '<h2>' . esc_html__( 'App registration', self::TD ) . '</h2>';
+		echo '<h2>' . esc_html__( 'App registration', 'lgmw-sso-for-microsoft-entra' ) . '</h2>';
 		self::guide( $network );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="lgmw_sso_save_app">';
@@ -275,40 +274,40 @@ class LGMW_SSO_Admin {
 		}
 		wp_nonce_field( 'lgmw_sso_save_app' );
 		echo '<table class="form-table" role="presentation">';
-		self::row_text( 'tenant_id', __( 'Directory (tenant) ID', self::TD ), $app['tenant_id'], 'code', '00000000-0000-0000-0000-000000000000', __( 'Overview page of the app in Entra.', self::TD ) );
-		self::row_text( 'client_id', __( 'Application (client) ID', self::TD ), $app['client_id'], 'code', '00000000-0000-0000-0000-000000000000', __( 'Overview page of the app in Entra.', self::TD ) );
+		self::row_text( 'tenant_id', __( 'Directory (tenant) ID', 'lgmw-sso-for-microsoft-entra' ), $app['tenant_id'], 'code', '00000000-0000-0000-0000-000000000000', __( 'Overview page of the app in Entra.', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_text( 'client_id', __( 'Application (client) ID', 'lgmw-sso-for-microsoft-entra' ), $app['client_id'], 'code', '00000000-0000-0000-0000-000000000000', __( 'Overview page of the app in Entra.', 'lgmw-sso-for-microsoft-entra' ) );
 
-		echo '<tr><th scope="row"><label for="lgmw-sso-secret">' . esc_html__( 'Client secret', self::TD ) . '</label></th><td>';
+		echo '<tr><th scope="row"><label for="lgmw-sso-secret">' . esc_html__( 'Client secret', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td>';
 		if ( LGMW_SSO_Settings::secret_from_constant() ) {
-			echo '<p>' . esc_html__( 'Set in wp-config.php (LGMW_SSO_CLIENT_SECRET).', self::TD ) . '</p>';
+			echo '<p>' . esc_html__( 'Set in wp-config.php (LGMW_SSO_CLIENT_SECRET).', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		} else {
 			echo '<input type="password" id="lgmw-sso-secret" name="secret" class="regular-text" value="" autocomplete="new-password">';
 			if ( LGMW_SSO_Settings::has_secret() ) {
-				echo '<p class="description">' . esc_html__( 'A secret is stored. Leave empty to keep it.', self::TD ) . '</p>';
-				echo '<label><input type="checkbox" name="secret_delete" value="1"> ' . esc_html__( 'Delete stored secret', self::TD ) . '</label>';
+				echo '<p class="description">' . esc_html__( 'A secret is stored. Leave empty to keep it.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+				echo '<label><input type="checkbox" name="secret_delete" value="1"> ' . esc_html__( 'Delete stored secret', 'lgmw-sso-for-microsoft-entra' ) . '</label>';
 			} else {
-				echo '<p class="description">' . esc_html__( 'Certificates & secrets in Entra: the "Value" of the client secret, not the "Secret ID".', self::TD ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Certificates & secrets in Entra: the "Value" of the client secret, not the "Secret ID".', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			}
 			if ( LGMW_SSO_Settings::secret_unreadable() ) {
-				echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The stored secret can no longer be read, probably because the security keys (salts) of this site were changed. Please enter it again.', self::TD ) . '</p></div>';
+				echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The stored secret can no longer be read, probably because the security keys (salts) of this site were changed. Please enter it again.', 'lgmw-sso-for-microsoft-entra' ) . '</p></div>';
 			}
-			echo '<p class="description">' . esc_html__( 'Stored encrypted. If the security keys (salts) in wp-config.php are changed, the secret has to be entered again.', self::TD ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Stored encrypted. If the security keys (salts) in wp-config.php are changed, the secret has to be entered again.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		}
 		echo '</td></tr>';
-		echo '<tr><th scope="row"><label for="lgmw-sso-secret-expires">' . esc_html__( 'Secret valid until', self::TD ) . '</label></th><td>';
+		echo '<tr><th scope="row"><label for="lgmw-sso-secret-expires">' . esc_html__( 'Secret valid until', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td>';
 		echo '<input type="date" id="lgmw-sso-secret-expires" name="secret_expires" value="' . esc_attr( $app['secret_expires'] ) . '">';
-		echo '<p class="description">' . esc_html__( 'Shown in Entra next to the secret. Administrators are reminded 30 days before it expires, because sign-in stops working after that date.', self::TD ) . '</p></td></tr>';
-		self::row_text( 'button_text', __( 'Button text', self::TD ), $app['button_text'], '', __( 'Sign in with Microsoft', self::TD ), __( 'Leave empty for the standard text.', self::TD ) );
-		self::row_check( 'select_account', __( 'Account selection', self::TD ), __( 'Always let people choose the Microsoft account', self::TD ), $app['select_account'], __( 'Useful on shared computers. Without it, Microsoft may sign in with the account that is already signed in.', self::TD ) );
+		echo '<p class="description">' . esc_html__( 'Shown in Entra next to the secret. Administrators are reminded 30 days before it expires, because sign-in stops working after that date.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		self::row_text( 'button_text', __( 'Button text', 'lgmw-sso-for-microsoft-entra' ), $app['button_text'], '', __( 'Sign in with Microsoft', 'lgmw-sso-for-microsoft-entra' ), __( 'Leave empty for the standard text.', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_check( 'select_account', __( 'Account selection', 'lgmw-sso-for-microsoft-entra' ), __( 'Always let people choose the Microsoft account', 'lgmw-sso-for-microsoft-entra' ), $app['select_account'], __( 'Useful on shared computers. Without it, Microsoft may sign in with the account that is already signed in.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</table>';
-		submit_button( __( 'Save app registration', self::TD ) );
+		submit_button( __( 'Save app registration', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</form>';
 	}
 
 	/** Network page: which site has sign-in switched on. */
 	private static function sites_table() {
-		echo '<h2>' . esc_html__( 'Sites', self::TD ) . '</h2>';
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Site', self::TD ) . '</th><th>' . esc_html__( 'Microsoft sign-in', self::TD ) . '</th><th>' . esc_html__( 'Groups', self::TD ) . '</th><th></th></tr></thead><tbody>';
+		echo '<h2>' . esc_html__( 'Sites', 'lgmw-sso-for-microsoft-entra' ) . '</h2>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Site', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Groups', 'lgmw-sso-for-microsoft-entra' ) . '</th><th></th></tr></thead><tbody>';
 		foreach ( get_sites( array( 'number' => 200, 'deleted' => 0, 'archived' => 0 ) ) as $site ) {
 			switch_to_blog( (int) $site->blog_id );
 			try {
@@ -319,26 +318,26 @@ class LGMW_SSO_Admin {
 				restore_current_blog();
 			}
 			echo '<tr><td>' . esc_html( $name ) . '<br><code>' . esc_html( $site->domain . $site->path ) . '</code></td>';
-			echo '<td>' . ( $s['enabled'] ? esc_html__( 'on', self::TD ) : esc_html__( 'off', self::TD ) ) . '</td>';
+			echo '<td>' . ( $s['enabled'] ? esc_html__( 'on', 'lgmw-sso-for-microsoft-entra' ) : esc_html__( 'off', 'lgmw-sso-for-microsoft-entra' ) ) . '</td>';
 			echo '<td>' . (int) count( $s['groups'] ) . '</td>';
-			echo '<td><a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', self::TD ) . '</a></td></tr>';
+			echo '<td><a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'lgmw-sso-for-microsoft-entra' ) . '</a></td></tr>';
 		}
 		echo '</tbody></table>';
 	}
 
 	private static function log_table() {
 		$log = array_reverse( LGMW_SSO_Log::all() );
-		echo '<h2>' . esc_html__( 'Log', self::TD ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Log', 'lgmw-sso-for-microsoft-entra' ) . '</h2>';
 		if ( ! $log ) {
-			echo '<p>' . esc_html__( 'No entries yet.', self::TD ) . '</p>';
+			echo '<p>' . esc_html__( 'No entries yet.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			return;
 		}
-		echo '<p class="description">' . esc_html__( 'Last 50 of up to 300 entries, kept for 90 days.', self::TD ) . '</p>';
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Time', self::TD ) . '</th><th>' . esc_html__( 'Event', self::TD ) . '</th><th>' . esc_html__( 'User', self::TD ) . '</th><th>' . esc_html__( 'Detail', self::TD ) . '</th></tr></thead><tbody>';
+		echo '<p class="description">' . esc_html__( 'Last 50 of up to 300 entries, kept for 90 days.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Time', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Event', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'User', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Detail', 'lgmw-sso-for-microsoft-entra' ) . '</th></tr></thead><tbody>';
 		foreach ( array_slice( $log, 0, 50 ) as $row ) {
 			$user = $row['u'] ? get_userdata( $row['u'] ) : null;
 			$detail = self::log_detail( (string) $row['d'] );
-			echo '<tr><td>' . esc_html( wp_date( 'd.m.Y H:i', $row['t'] ) ) . '</td><td>' . esc_html( LGMW_SSO_Log::label( $row['e'] ) ) . '</td><td>' . ( $user ? esc_html( $user->user_login ) : esc_html__( '(deleted)', self::TD ) ) . '</td><td>' . ( '' === $detail[0] ? '' : ( $detail[1] ? '<code>' . esc_html( $detail[0] ) . '</code>' : esc_html( $detail[0] ) ) ) . '</td></tr>';
+			echo '<tr><td>' . esc_html( wp_date( 'd.m.Y H:i', $row['t'] ) ) . '</td><td>' . esc_html( LGMW_SSO_Log::label( $row['e'] ) ) . '</td><td>' . ( $user ? esc_html( $user->user_login ) : esc_html__( '(deleted)', 'lgmw-sso-for-microsoft-entra' ) ) . '</td><td>' . ( '' === $detail[0] ? '' : ( $detail[1] ? '<code>' . esc_html( $detail[0] ) . '</code>' : esc_html( $detail[0] ) ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -349,10 +348,10 @@ class LGMW_SSO_Admin {
 			return array( '', false );
 		}
 		if ( 'site' === $d ) {
-			return array( __( 'Settings of this site', self::TD ), false );
+			return array( __( 'Settings of this site', 'lgmw-sso-for-microsoft-entra' ), false );
 		}
 		if ( 'app' === $d ) {
-			return array( __( 'App registration', self::TD ), false );
+			return array( __( 'App registration', 'lgmw-sso-for-microsoft-entra' ), false );
 		}
 		if ( preg_match( '/^([a-z0-9_,-]*) > ([a-z0-9_-]*)$/', $d, $m ) ) {
 			$roles = self::roles();
@@ -361,27 +360,27 @@ class LGMW_SSO_Admin {
 				foreach ( array_filter( explode( ',', $list ) ) as $slug ) {
 					$out[] = $roles[ $slug ] ?? $slug;
 				}
-				return $out ? implode( ', ', $out ) : __( '(none)', self::TD );
+				return $out ? implode( ', ', $out ) : __( '(none)', 'lgmw-sso-for-microsoft-entra' );
 			};
 			return array( $name( $m[1] ) . ' → ' . $name( $m[2] ), false );
 		}
 		if ( preg_match( '/^by (\d+)$/', $d, $m ) ) {
 			$by = get_userdata( (int) $m[1] );
 			/* translators: %s: user name */
-			return array( sprintf( __( 'by %s', self::TD ), $by ? $by->user_login : __( '(deleted)', self::TD ) ), false );
+			return array( sprintf( __( 'by %s', 'lgmw-sso-for-microsoft-entra' ), $by ? $by->user_login : __( '(deleted)', 'lgmw-sso-for-microsoft-entra' ) ), false );
 		}
 		return array( $d, true );
 	}
 
 	private static function notice() {
 		if ( isset( $_GET['lgmw-sso-saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', self::TD ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'lgmw-sso-for-microsoft-entra' ) . '</p></div>';
 		}
 		if ( isset( $_GET['protected-self'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Groups may now change administrators. So that the site keeps an administrator, your account was added to the protected accounts.', self::TD ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Groups may now change administrators. So that the site keeps an administrator, your account was added to the protected accounts.', 'lgmw-sso-for-microsoft-entra' ) . '</p></div>';
 		}
 		if ( isset( $_GET['invalid'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Some entries were not valid IDs and were not saved. An ID looks like 00000000-0000-0000-0000-000000000000.', self::TD ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Some entries were not valid IDs and were not saved. An ID looks like 00000000-0000-0000-0000-000000000000.', 'lgmw-sso-for-microsoft-entra' ) . '</p></div>';
 		}
 	}
 
@@ -389,10 +388,10 @@ class LGMW_SSO_Admin {
 		$date = date_i18n( get_option( 'date_format' ), strtotime( LGMW_SSO_Settings::app()['secret_expires'] ) );
 		if ( $days < 0 ) {
 			/* translators: %s: date */
-			return sprintf( __( 'The client secret for Microsoft sign-in expired on %s. Sign-in with Microsoft no longer works until a new secret is entered.', self::TD ), $date );
+			return sprintf( __( 'The client secret for Microsoft sign-in expired on %s. Sign-in with Microsoft no longer works until a new secret is entered.', 'lgmw-sso-for-microsoft-entra' ), $date );
 		}
 		/* translators: 1: number of days, 2: date */
-		return sprintf( _n( 'The client secret for Microsoft sign-in expires in %1$d day (%2$s). Create a new one in Entra under Certificates & secrets and enter it here.', 'The client secret for Microsoft sign-in expires in %1$d days (%2$s). Create a new one in Entra under Certificates & secrets and enter it here.', $days, self::TD ), $days, $date );
+		return sprintf( _n( 'The client secret for Microsoft sign-in expires in %1$d day (%2$s). Create a new one in Entra under Certificates & secrets and enter it here.', 'The client secret for Microsoft sign-in expires in %1$d days (%2$s). Create a new one in Entra under Certificates & secrets and enter it here.', $days, 'lgmw-sso-for-microsoft-entra' ), $days, $date );
 	}
 
 	/** Reminder on every admin screen for those who can renew the secret. */
@@ -406,7 +405,7 @@ class LGMW_SSO_Admin {
 		if ( '' === $url || null === $days || $days > 30 ) {
 			return;
 		}
-		echo '<div class="notice ' . ( $days < 0 ? 'notice-error' : 'notice-warning' ) . '"><p>' . esc_html( self::expiry_text( $days ) ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Open settings', self::TD ) . '</a></p></div>';
+		echo '<div class="notice ' . ( $days < 0 ? 'notice-error' : 'notice-warning' ) . '"><p>' . esc_html( self::expiry_text( $days ) ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Open settings', 'lgmw-sso-for-microsoft-entra' ) . '</a></p></div>';
 	}
 
 
@@ -416,7 +415,7 @@ class LGMW_SSO_Admin {
 		$network = ! empty( $_POST['network'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked below
 		check_admin_referer( 'lgmw_sso_save_app' );
 		if ( ! current_user_can( $network ? 'manage_network_options' : 'manage_options' ) || $network !== LGMW_SSO_Settings::network_mode() ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', self::TD ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'lgmw-sso-for-microsoft-entra' ), 403 );
 		}
 		$tenant  = strtolower( trim( sanitize_text_field( wp_unslash( $_POST['tenant_id'] ?? '' ) ) ) );
 		$client  = strtolower( trim( sanitize_text_field( wp_unslash( $_POST['client_id'] ?? '' ) ) ) );
@@ -450,7 +449,7 @@ class LGMW_SSO_Admin {
 	public static function save_site() {
 		check_admin_referer( 'lgmw_sso_save_site' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', self::TD ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'lgmw-sso-for-microsoft-entra' ), 403 );
 		}
 		$roles = self::roles();
 		$s     = LGMW_SSO_Settings::site();
@@ -549,7 +548,7 @@ class LGMW_SSO_Admin {
 	public static function find_groups() {
 		check_admin_referer( 'lgmw_sso_find_groups', '_lgmw_sso_find' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', self::TD ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'lgmw-sso-for-microsoft-entra' ), 403 );
 		}
 		$term = substr( trim( sanitize_text_field( wp_unslash( $_POST['term'] ?? '' ) ) ), 0, 100 );
 		$app  = LGMW_SSO_Settings::app();
@@ -583,7 +582,7 @@ class LGMW_SSO_Admin {
 	}
 
 	private static function role_select( $name, $current, array $roles ) {
-		$html = '<select name="' . esc_attr( $name ) . '" aria-label="' . esc_attr__( 'Role', self::TD ) . '">';
+		$html = '<select name="' . esc_attr( $name ) . '" aria-label="' . esc_attr__( 'Role', 'lgmw-sso-for-microsoft-entra' ) . '">';
 		foreach ( $roles as $slug => $label ) {
 			$html .= '<option value="' . esc_attr( $slug ) . '"' . selected( $current, $slug, false ) . '>' . esc_html( $label ) . '</option>';
 		}

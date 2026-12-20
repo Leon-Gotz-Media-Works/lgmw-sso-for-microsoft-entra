@@ -203,7 +203,7 @@ class LGMW_SSO_Login {
 			}
 			return self::fail( in_array( $err, array( 'consent_required', 'interaction_required' ), true ) ? 'consent' : 'failed', 'ms:' . $err );
 		}
-		$code = isset( $_GET['code'] ) && is_string( $_GET['code'] ) ? wp_unslash( $_GET['code'] ) : '';
+		$code = isset( $_GET['code'] ) && is_string( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 		// phpcs:enable
 		if ( '' === $code || strlen( $code ) > 4096 || ( 'groups' !== $data['mode'] && ! LGMW_SSO_Settings::ready() ) ) {
 			return self::fail( 'failed', 'no_code' );
