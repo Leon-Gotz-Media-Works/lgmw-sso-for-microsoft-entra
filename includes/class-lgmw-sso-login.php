@@ -86,7 +86,7 @@ class LGMW_SSO_Login {
 			case 'not_registered':
 				return __( 'Your Microsoft account is not linked to an account on this site. Please contact your administrator.', 'lgmw-sso-for-microsoft-entra' );
 			case 'email_exists':
-				return __( 'There is already an account with your e-mail address. An administrator has to link it to your Microsoft account.', 'lgmw-sso-for-microsoft-entra' );
+				return __( 'There is already an account with your e-mail address. Sign in once with your password and link it to Microsoft in your profile.', 'lgmw-sso-for-microsoft-entra' );
 			case 'no_group':
 				return __( 'Your Microsoft account has no access to this site.', 'lgmw-sso-for-microsoft-entra' );
 			case 'no_site_access':
@@ -258,7 +258,7 @@ class LGMW_SSO_Login {
 
 		$by_email = false;
 		if ( ! $user_id ) {
-			$user_id  = LGMW_SSO_Accounts::match_by_upn( $claims );
+			$user_id  = LGMW_SSO_Accounts::match_by_email( $claims );
 			$by_email = (bool) $user_id;
 		}
 
@@ -285,7 +285,7 @@ class LGMW_SSO_Login {
 			if ( is_wp_error( $ok ) ) {
 				return self::fail( $ok->get_error_message(), 'role', $user_id );
 			}
-			// Transition: link only once the account has passed every check above.
+			// Link by e-mail only once the account has passed every check above.
 			if ( $by_email ) {
 				LGMW_SSO_Accounts::link( $user_id, $oid, $tid, 'email', LGMW_SSO_Accounts::upn( $claims ) );
 				LGMW_SSO_Log::add( 'linked_email', $user_id );

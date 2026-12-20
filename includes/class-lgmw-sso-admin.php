@@ -75,7 +75,7 @@ class LGMW_SSO_Admin {
 		wp_nonce_field( 'lgmw_sso_save_site' );
 
 		echo '<h2>' . esc_html__( 'Sign-in on this site', 'lgmw-sso-for-microsoft-entra' ) . '</h2><table class="form-table" role="presentation">';
-		self::row_check( 'enabled', __( 'Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Show the "Sign in with Microsoft" button on the login page', 'lgmw-sso-for-microsoft-entra' ), $s['enabled'], __( 'Existing accounts are linked by their owners under Users > Profile, or automatically during the transition (see below).', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_check( 'enabled', __( 'Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Show the "Sign in with Microsoft" button on the login page', 'lgmw-sso-for-microsoft-entra' ), $s['enabled'], __( 'Existing accounts are linked by their owners under Users > Profile, or automatically by e-mail address (see below).', 'lgmw-sso-for-microsoft-entra' ) );
 		self::row_check( 'auto_create', __( 'New accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Create an account on first sign-in if none is linked yet', 'lgmw-sso-for-microsoft-entra' ), $s['auto_create'], __( 'Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role.', 'lgmw-sso-for-microsoft-entra' ) );
 
 		echo '<tr><th scope="row"><label for="lgmw-sso-default-role">' . esc_html__( 'Default role', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td><select id="lgmw-sso-default-role" name="default_role">';
@@ -89,9 +89,8 @@ class LGMW_SSO_Admin {
 
 		self::row_check( 'block_password', __( 'Password sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', 'lgmw-sso-for-microsoft-entra' ), $s['block_password'], __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well.', 'lgmw-sso-for-microsoft-entra' ) );
 
-		echo '<tr><th scope="row"><label for="lgmw-sso-transition">' . esc_html__( 'Transition until', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td>';
-		echo '<input type="date" id="lgmw-sso-transition" name="transition_until" value="' . esc_attr( $s['transition_until'] ) . '">';
-		echo '<p class="description">' . esc_html__( 'Makes switching over easier: until this date, someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Administrators link their account themselves in their profile. Leave empty to switch off.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		self::row_check( 'link_email', __( 'Existing accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Link by e-mail address on first Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), LGMW_SSO_Settings::email_linking(), __( 'Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Accounts that administer a site are never linked this way: administrators link their account themselves in their profile. The person gets an e-mail about the link.', 'lgmw-sso-for-microsoft-entra' ) );
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'If the e-mail address in Microsoft differs from the user name, it is used as well, but only if Microsoft confirms that its domain is verified. For that, add the optional claim xms_edov to the ID token in the app registration (Token configuration).', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 		self::row_check( 'allow_guests', __( 'Guests', 'lgmw-sso-for-microsoft-entra' ), __( 'Allow guest accounts from other organizations', 'lgmw-sso-for-microsoft-entra' ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</table>';
 
@@ -229,9 +228,8 @@ class LGMW_SSO_Admin {
 
 		/* translators: %d: number of users */
 		echo '<p>' . esc_html( sprintf( _n( '%d account is linked to Microsoft.', '%d accounts are linked to Microsoft.', $linked, 'lgmw-sso-for-microsoft-entra' ), $linked ) ) . '</p>';
-		if ( LGMW_SSO_Settings::transition_active() ) {
-			/* translators: %s: date */
-			echo '<p>' . esc_html( sprintf( __( 'Transition mode is on until %s.', 'lgmw-sso-for-microsoft-entra' ), date_i18n( get_option( 'date_format' ), strtotime( LGMW_SSO_Settings::site()['transition_until'] ) ) ) ) . '</p>';
+		if ( LGMW_SSO_Settings::email_linking() ) {
+			echo '<p>' . esc_html__( 'Existing accounts are linked by e-mail address on first sign-in.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -465,8 +463,8 @@ class LGMW_SSO_Admin {
 		$role = sanitize_key( wp_unslash( $_POST['default_role'] ?? 'subscriber' ) );
 		$s['default_role'] = ( isset( $roles[ $role ] ) && ! LGMW_SSO_Accounts::is_admin_role( $role ) ) ? $role : 'subscriber';
 
-		$date = sanitize_text_field( wp_unslash( $_POST['transition_until'] ?? '' ) );
-		$s['transition_until'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ? $date : '';
+		$s['link_email']       = ! empty( $_POST['link_email'] );
+		$s['transition_until'] = ''; // Replaced by link_email in 0.2.0; an old date only counts until the next save.
 
 		// Existing rows, re-sorted by the order field.
 		$rows = array();

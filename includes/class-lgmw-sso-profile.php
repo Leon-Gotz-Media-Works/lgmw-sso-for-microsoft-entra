@@ -61,7 +61,7 @@ class LGMW_SSO_Profile {
 				add_action( 'admin_footer', array( __CLASS__, 'link_form' ) );
 				echo '<p class="description">' . esc_html__( 'Enter your password to confirm. You will then be sent to Microsoft briefly: sign in there with your work account. Afterwards you can use the "Sign in with Microsoft" button on the login page, and you get an e-mail about the link.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			} elseif ( ! $own ) {
-				echo '<p class="description">' . esc_html__( 'Only the person can link their own account: in their profile, or automatically on first sign-in while the transition is on.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+				echo '<p class="description">' . esc_html__( 'Only the person can link their own account: in their profile, or automatically on first sign-in if linking by e-mail address is on.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			}
 		}
 		echo '</td></tr></table>';

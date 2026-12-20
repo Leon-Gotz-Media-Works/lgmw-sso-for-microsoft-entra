@@ -4,9 +4,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Finding, linking and creating WordPress users, and roles from groups.
  *
- * Identity is oid + tid. The e-mail address is only used once, in the
- * optional transition mode, never for guests and never for accounts that
- * administer any site of the network.
+ * Identity is oid + tid. The e-mail address is only used once, to find the
+ * account on the first Microsoft sign-in, and only if the site switched that
+ * on. Never for guests, never for accounts that administer any site.
  */
 class LGMW_SSO_Accounts {
 
@@ -151,26 +151,52 @@ class LGMW_SSO_Accounts {
 	}
 
 	/**
-	 * Transition mode: find an existing, unlinked account whose e-mail equals
-	 * the UPN. Only members of this site, never guests, never anyone who
-	 * administers any site. The caller links only after the role check passed.
+	 * Addresses Microsoft vouches for. The user name (UPN) of a member always
+	 * ends in a domain verified in the tenant. The email claim comes from the
+	 * mail attribute, which admins can set freely, so it only counts when the
+	 * optional claim xms_edov says its domain is verified.
+	 *
+	 * @return string[]
 	 */
-	public static function match_by_upn( array $claims ) {
-		if ( ! LGMW_SSO_Settings::transition_active() || self::is_guest( $claims ) ) {
-			return 0;
-		}
+	public static function verified_addresses( array $claims ) {
+		$out = array();
 		$upn = self::upn( $claims );
-		if ( '' === $upn || ! is_email( $upn ) ) {
+		if ( '' !== $upn && is_email( $upn ) ) {
+			$out[] = $upn;
+		}
+		$edov = $claims['xms_edov'] ?? null;
+		if ( ( true === $edov || 'true' === $edov || 1 === $edov || '1' === $edov ) && isset( $claims['email'] ) && is_string( $claims['email'] ) ) {
+			$mail = strtolower( trim( $claims['email'] ) );
+			if ( is_email( $mail ) && ! in_array( $mail, $out, true ) ) {
+				$out[] = $mail;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Find an existing, unlinked account by e-mail address (see verified_addresses()).
+	 * Only if the site switched it on, only members of this site, never guests,
+	 * never anyone who administers any site. The caller links only after the
+	 * role check passed.
+	 */
+	public static function match_by_email( array $claims ) {
+		if ( ! LGMW_SSO_Settings::email_linking() || self::is_guest( $claims ) ) {
 			return 0;
 		}
-		$user = get_user_by( 'email', $upn );
-		if ( ! $user || self::is_linked( $user->ID ) ) {
-			return 0;
+		foreach ( self::verified_addresses( $claims ) as $address ) {
+			$user = get_user_by( 'email', $address );
+			if ( ! $user || self::is_linked( $user->ID ) ) {
+				continue;
+			}
+			if ( is_multisite() && ! is_user_member_of_blog( $user->ID, get_current_blog_id() ) ) {
+				continue;
+			}
+			if ( ! self::is_admin_anywhere( $user->ID ) ) {
+				return (int) $user->ID;
+			}
 		}
-		if ( is_multisite() && ! is_user_member_of_blog( $user->ID, get_current_blog_id() ) ) {
-			return 0;
-		}
-		return self::is_admin_anywhere( $user->ID ) ? 0 : (int) $user->ID;
+		return 0;
 	}
 
 	/** @return int|WP_Error */
@@ -181,7 +207,7 @@ class LGMW_SSO_Accounts {
 			return new WP_Error( 'lgmw_sso', 'no_email' );
 		}
 		if ( email_exists( $email ) ) {
-			// Someone already uses this address. An admin has to link it.
+			// Someone already uses this address. Its owner links it in their profile.
 			return new WP_Error( 'lgmw_sso', 'email_exists' );
 		}
 

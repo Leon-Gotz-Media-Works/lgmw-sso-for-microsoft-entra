@@ -93,7 +93,8 @@ class LGMW_SSO_Settings {
 			'admin_by_group'  => false,
 			'allow_guests'    => false,
 			'block_password'  => false,
-			'transition_until' => '',       // Y-m-d, empty = off
+			'transition_until' => '',       // up to 0.1.x: Y-m-d, still honoured until it expires or the page is saved
+			'link_email'      => false,     // link existing accounts by e-mail address without end date
 			'protected'       => array(),   // user IDs never touched by role sync
 		);
 	}
@@ -118,6 +119,11 @@ class LGMW_SSO_Settings {
 	/** Configured and switched on for the current site. */
 	public static function ready() {
 		return self::site()['enabled'] && self::app_complete();
+	}
+
+	/** Is linking existing accounts by e-mail address switched on (always, or until a date)? */
+	public static function email_linking() {
+		return (bool) self::site()['link_email'] || self::transition_active();
 	}
 
 	public static function transition_active() {
