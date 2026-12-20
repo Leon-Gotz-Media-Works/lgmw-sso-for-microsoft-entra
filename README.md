@@ -33,7 +33,7 @@ User meta `lgmw_sso_oid`, `lgmw_sso_tid`, `lgmw_sso_linked` (time, how, Microsof
 
 ## Changes
 
-### 0.1.0
+### 0.1.0 (20.12.2026)
 First version.
 
 ## License
