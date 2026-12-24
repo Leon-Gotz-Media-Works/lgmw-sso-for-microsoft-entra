@@ -12,6 +12,7 @@ class LGMW_SSO_Settings {
 	const APP    = 'lgmw_sso_app';
 	const SECRET = 'lgmw_sso_secret';
 	const SITE   = 'lgmw_sso_site';
+	const URI    = 'lgmw_sso_uri';
 
 	public static function network_mode() {
 		if ( ! is_multisite() ) {
@@ -30,13 +31,14 @@ class LGMW_SSO_Settings {
 			'button_text'    => '',
 			'select_account' => true,
 			'secret_expires' => '', // Y-m-d as shown in Entra, only used for the reminder
+			'create_users'   => false, // network: sites may create accounts although "Add Users" is off
 		);
 	}
 
 	/** Days until the secret expires (negative = expired), null if no date is known. */
 	public static function secret_days_left() {
 		$d = self::app()['secret_expires'];
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) || ! self::has_secret() ) {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/D', (string) $d ) || ! self::has_secret() ) {
 			return null;
 		}
 		$today = new DateTimeImmutable( wp_date( 'Y-m-d' ) );
@@ -129,14 +131,28 @@ class LGMW_SSO_Settings {
 
 	public static function transition_active() {
 		$until = self::site()['transition_until'];
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) ) {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $until ) ) {
 			return false;
 		}
 		return wp_date( 'Y-m-d' ) <= $until;
 	}
 
 	public static function is_guid( $v ) {
-		return is_string( $v ) && (bool) preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $v );
+		return is_string( $v ) && (bool) preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $v );
+	}
+
+	/** Remember the redirect URI of the last successful sign-in, so the status can point out a change. */
+	public static function remember_redirect_uri() {
+		$uri = self::redirect_uri();
+		if ( get_option( self::URI, '' ) !== $uri ) {
+			update_option( self::URI, $uri, false );
+		}
+	}
+
+	/** @return string The former redirect URI if it changed since the last successful sign-in, else ''. */
+	public static function former_redirect_uri() {
+		$last = get_option( self::URI, '' );
+		return is_string( $last ) && '' !== $last && $last !== self::redirect_uri() ? $last : '';
 	}
 
 	public static function redirect_uri() {
@@ -204,21 +220,33 @@ class LGMW_SSO_Settings {
 		}
 	}
 
-	private static function key() {
-		return hash( 'sha256', wp_salt( 'auth' ) . '|lgmw-sso-secret', true );
+	private static function key( $purpose ) {
+		return hash( 'sha256', wp_salt( 'auth' ) . '|lgmw-sso-' . $purpose, true );
 	}
 
-	private static function encrypt( $plain ) {
+	/** Encrypted and signed value for the sign-in cookie. */
+	public static function seal( array $data ) {
+		return strtr( substr( self::encrypt( (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES ), 'state' ), 3 ), array( '+' => '-', '/' => '_', '=' => '' ) );
+	}
+
+	/** @return array|null Content of a value made by seal(), null if it is not one. */
+	public static function unseal( $value ) {
+		$plain = self::decrypt( 'v1:' . strtr( $value, '-_', '+/' ), 'state' );
+		$data  = null === $plain ? null : json_decode( $plain, true );
+		return is_array( $data ) ? $data : null;
+	}
+
+	private static function encrypt( $plain, $purpose = 'secret' ) {
 		$iv  = random_bytes( 12 );
 		$tag = '';
-		$ct  = openssl_encrypt( $plain, 'aes-256-gcm', self::key(), OPENSSL_RAW_DATA, $iv, $tag );
+		$ct  = openssl_encrypt( $plain, 'aes-256-gcm', self::key( $purpose ), OPENSSL_RAW_DATA, $iv, $tag );
 		if ( false === $ct ) {
 			return '';
 		}
 		return 'v1:' . base64_encode( $iv . $tag . $ct ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
-	private static function decrypt( $stored ) {
+	private static function decrypt( $stored, $purpose = 'secret' ) {
 		if ( 0 !== strpos( $stored, 'v1:' ) ) {
 			return null;
 		}
@@ -226,7 +254,7 @@ class LGMW_SSO_Settings {
 		if ( false === $bin || strlen( $bin ) < 29 ) {
 			return null;
 		}
-		$plain = openssl_decrypt( substr( $bin, 28 ), 'aes-256-gcm', self::key(), OPENSSL_RAW_DATA, substr( $bin, 0, 12 ), substr( $bin, 12, 16 ) );
+		$plain = openssl_decrypt( substr( $bin, 28 ), 'aes-256-gcm', self::key( $purpose ), OPENSSL_RAW_DATA, substr( $bin, 0, 12 ), substr( $bin, 12, 16 ) );
 		return false === $plain ? null : $plain;
 	}
 }

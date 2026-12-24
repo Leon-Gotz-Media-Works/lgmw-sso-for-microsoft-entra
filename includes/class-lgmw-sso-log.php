@@ -3,12 +3,13 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Small per-site event log: time, event, user ID, short detail.
- * No names, no e-mail addresses, no tokens. Kept 90 days / 300 entries.
+ * No names, no e-mail addresses, no tokens. Kept 90 days, at most 200 entries
+ * of each kind: a flood of failed sign-ins must not push out links and roles.
  */
 class LGMW_SSO_Log {
 
 	const OPTION = 'lgmw_sso_log';
-	const MAX    = 300;
+	const MAX    = 200;
 	const DAYS   = 90;
 
 	public static function add( $event, $user_id = 0, $detail = '' ) {
@@ -20,13 +21,24 @@ class LGMW_SSO_Log {
 			'd' => substr( sanitize_text_field( (string) $detail ), 0, 120 ),
 		);
 		$cut = time() - self::DAYS * DAY_IN_SECONDS;
-		$log = array_values( array_filter( $log, function ( $row ) use ( $cut ) {
-			return $row['t'] >= $cut;
-		} ) );
-		if ( count( $log ) > self::MAX ) {
-			$log = array_slice( $log, -self::MAX );
+		$seen = array();
+		$keep = array();
+		foreach ( array_reverse( $log ) as $row ) {
+			$kind          = self::kind( $row['e'] );
+			$seen[ $kind ] = ( $seen[ $kind ] ?? 0 ) + 1;
+			if ( $row['t'] >= $cut && $seen[ $kind ] <= self::MAX ) {
+				$keep[] = $row;
+			}
 		}
-		update_option( self::OPTION, $log, false );
+		update_option( self::OPTION, array_reverse( $keep ), false );
+	}
+
+	/** @return string change | login | failure */
+	public static function kind( $event ) {
+		if ( 'login' === $event ) {
+			return 'login';
+		}
+		return in_array( $event, array( 'denied', 'error' ), true ) ? 'failure' : 'change';
 	}
 
 	public static function all() {

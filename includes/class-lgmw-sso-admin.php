@@ -76,7 +76,16 @@ class LGMW_SSO_Admin {
 
 		echo '<h2>' . esc_html__( 'Sign-in on this site', 'lgmw-sso-for-microsoft-entra' ) . '</h2><table class="form-table" role="presentation">';
 		self::row_check( 'enabled', __( 'Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Show the "Sign in with Microsoft" button on the login page', 'lgmw-sso-for-microsoft-entra' ), $s['enabled'], __( 'Existing accounts are linked by their owners under Users > Profile, or automatically by e-mail address (see below).', 'lgmw-sso-for-microsoft-entra' ) );
-		self::row_check( 'auto_create', __( 'New accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Create an account on first sign-in if none is linked yet', 'lgmw-sso-for-microsoft-entra' ), $s['auto_create'], __( 'Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role.', 'lgmw-sso-for-microsoft-entra' ) );
+		$create = __( 'Without this, only people whose WordPress account is already linked can sign in. New accounts get their role from the groups below, otherwise the default role.', 'lgmw-sso-for-microsoft-entra' );
+		if ( is_multisite() ) {
+			$create .= ' ' . __( 'People with an account on another site of the network can join this site if this is switched on or if they are in one of the groups.', 'lgmw-sso-for-microsoft-entra' );
+		}
+		if ( ! LGMW_SSO_Accounts::creation_allowed() ) {
+			$create .= ' ' . ( LGMW_SSO_Settings::network_mode()
+				? __( 'Currently no new accounts are created: a network administrator has to allow it under Network Admin > Settings > Microsoft Entra ID.', 'lgmw-sso-for-microsoft-entra' )
+				: __( 'Currently no new accounts are created: a network administrator has to allow sites to add new users under Network Admin > Settings.', 'lgmw-sso-for-microsoft-entra' ) );
+		}
+		self::row_check( 'auto_create', __( 'New accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Create an account on first sign-in if none is linked yet', 'lgmw-sso-for-microsoft-entra' ), $s['auto_create'], $create );
 
 		echo '<tr><th scope="row"><label for="lgmw-sso-default-role">' . esc_html__( 'Default role', 'lgmw-sso-for-microsoft-entra' ) . '</label></th><td><select id="lgmw-sso-default-role" name="default_role">';
 		foreach ( $roles as $slug => $name ) {
@@ -87,11 +96,16 @@ class LGMW_SSO_Admin {
 		}
 		echo '</select><p class="description">' . esc_html__( 'For new accounts, and for people in none of the groups below if that is allowed.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 
-		self::row_check( 'block_password', __( 'Password sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', 'lgmw-sso-for-microsoft-entra' ), $s['block_password'], __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well.', 'lgmw-sso-for-microsoft-entra' ) );
+		$lock = __( 'Recommended once everybody is linked. For these accounts, password reset and application passwords are switched off as well. Switching it on signs them out once, and only administrators can remove their link.', 'lgmw-sso-for-microsoft-entra' );
+		if ( LGMW_SSO_Settings::network_mode() ) {
+			$lock .= ' ' . __( 'The password is the same on all sites of the network, so it is then locked on every site for the members of this one.', 'lgmw-sso-for-microsoft-entra' );
+		}
+		self::row_check( 'block_password', __( 'Password sign-in', 'lgmw-sso-for-microsoft-entra' ), __( 'Linked accounts must sign in with Microsoft (does not apply to administrators and protected accounts)', 'lgmw-sso-for-microsoft-entra' ), $s['block_password'], $lock );
 
 		self::row_check( 'link_email', __( 'Existing accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Link by e-mail address on first Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), LGMW_SSO_Settings::email_linking(), __( 'Someone who signs in with Microsoft for the first time is linked to the existing account whose e-mail address equals their Microsoft user name (for example name@example.com). Only for members of your organization who already belong to this site. Administrators are left out unless you switch that on below; they can always link their account themselves in their profile. The person gets an e-mail about the link.', 'lgmw-sso-for-microsoft-entra' ) );
+		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'After this the account belongs to the Microsoft account: the previous WordPress password, open sessions and application passwords stop working. Protected accounts, accounts whose link was removed and people who changed their e-mail address themselves are not linked this way, only in the profile.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 		echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__( 'If the e-mail address in Microsoft differs from the user name, it is used as well, but only if Microsoft confirms that its domain is verified. For that, add the optional claim xms_edov to the ID token in the app registration (Token configuration).', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
-		self::row_check( 'link_email_admins', __( 'Administrators', 'lgmw-sso-for-microsoft-entra' ), __( 'Link accounts with administrator rights by e-mail address as well', 'lgmw-sso-for-microsoft-entra' ), $s['link_email_admins'], __( 'Only together with the setting above. Caution: whoever may edit users in Microsoft 365 (for example a user administrator) could give a Microsoft account the user name of an administrator here and would then be an administrator of this site. Switch this on only if you trust everyone with these rights in Microsoft, and off again once the administrators are linked. Super admins and administrators of other sites of the network are never linked this way.', 'lgmw-sso-for-microsoft-entra' ) );
+		self::row_check( 'link_email_admins', __( 'Administrators', 'lgmw-sso-for-microsoft-entra' ), __( 'Link accounts with administrator rights by e-mail address as well', 'lgmw-sso-for-microsoft-entra' ), $s['link_email_admins'], __( 'Only together with the setting above. Caution: whoever may edit users in Microsoft 365 (for example a user administrator) could give a Microsoft account the user name of an administrator here and would then be an administrator of this site. Switch this on only if you trust everyone with these rights in Microsoft, and off again once the administrators are linked. Super admins and administrators of other sites of the network are never linked this way.', 'lgmw-sso-for-microsoft-entra' ) . ' ' . __( 'Without this, people whose group would make them an administrator are not linked by e-mail address either.', 'lgmw-sso-for-microsoft-entra' ) );
 		self::row_check( 'allow_guests', __( 'Guests', 'lgmw-sso-for-microsoft-entra' ), __( 'Allow guest accounts from other organizations', 'lgmw-sso-for-microsoft-entra' ), $s['allow_guests'], __( 'Off (recommended): only members of your own organization can sign in. Guests invited in Entra are refused, even if they are in one of the groups. Guests are never linked by e-mail address.', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</table>';
 
@@ -155,7 +169,7 @@ class LGMW_SSO_Admin {
 		foreach ( get_users( array( 'role' => 'administrator', 'number' => 100, 'fields' => array( 'ID', 'display_name', 'user_login' ) ) ) as $u ) {
 			echo '<label style="display:block"><input type="checkbox" name="protected[]" value="' . (int) $u->ID . '"' . checked( in_array( (int) $u->ID, array_map( 'intval', $s['protected'] ), true ), true, false ) . '> ' . esc_html( $u->display_name . ' (' . $u->user_login . ')' ) . '</label>';
 		}
-		echo '<p class="description">' . esc_html__( 'Roles of these accounts are never changed and they can always use their password. Keep at least one emergency administrator here.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
+		echo '<p class="description">' . esc_html__( 'Roles of these accounts are never changed, they can always use their password and they are never linked by e-mail address. Keep at least one emergency administrator here.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 		echo '</table>';
 
 		submit_button( __( 'Save changes', 'lgmw-sso-for-microsoft-entra' ) );
@@ -231,6 +245,13 @@ class LGMW_SSO_Admin {
 		echo '<p>' . esc_html( sprintf( _n( '%d account is linked to Microsoft.', '%d accounts are linked to Microsoft.', $linked, 'lgmw-sso-for-microsoft-entra' ), $linked ) ) . '</p>';
 		if ( LGMW_SSO_Settings::email_linking() ) {
 			echo '<p>' . esc_html__( 'Existing accounts are linked by e-mail address on first sign-in.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+			if ( LGMW_SSO_Settings::site()['link_email_admins'] ) {
+				echo '<p style="color:#b32d2e">' . esc_html__( 'This currently includes administrators. Switch "Administrators" off again as soon as they are linked.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+			}
+		}
+		$former = LGMW_SSO_Settings::former_redirect_uri();
+		if ( '' !== $former ) {
+			echo '<p style="color:#b32d2e">' . esc_html__( 'The address of the login page has changed since the last sign-in with Microsoft. Make sure the new redirect URI is entered in the app registration, otherwise Microsoft refuses the sign-in:', 'lgmw-sso-for-microsoft-entra' ) . '<br><code>' . esc_html( LGMW_SSO_Settings::redirect_uri() ) . '</code></p>';
 		}
 		echo '</div>';
 	}
@@ -256,6 +277,7 @@ class LGMW_SSO_Admin {
 		echo '<li>' . esc_html__( 'Click "Register". On the overview page of the app, copy the "Directory (tenant) ID" and the "Application (client) ID" into the fields below.', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
 		echo '<li>' . esc_html__( 'Certificates & secrets > New client secret. Copy the entry in the "Value" column right away, not the "Secret ID": the value is shown only once. Enter it below together with the expiry date.', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
 		echo '<li>' . esc_html__( 'Only needed for roles from groups: API permissions > Add a permission > Microsoft Graph > Delegated permissions > GroupMember.Read.All, then click "Grant admin consent".', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
+		echo '<li>' . esc_html__( 'Recommended: Entra ID > Enterprise applications > your app > Properties > set "Assignment required" to "Yes" and assign the people who may sign in. Microsoft then turns everybody else away.', 'lgmw-sso-for-microsoft-entra' ) . '</li>';
 		echo '<li>' . ( $network
 			? esc_html__( 'Save here. Then switch Microsoft sign-in on for each site under Settings > Microsoft Entra ID.', 'lgmw-sso-for-microsoft-entra' )
 			: esc_html__( 'Save here. Then switch Microsoft sign-in on further down this page.', 'lgmw-sso-for-microsoft-entra' ) ) . '</li>';
@@ -298,6 +320,9 @@ class LGMW_SSO_Admin {
 		echo '<p class="description">' . esc_html__( 'Shown in Entra next to the secret. Administrators are reminded 30 days before it expires, because sign-in stops working after that date.', 'lgmw-sso-for-microsoft-entra' ) . '</p></td></tr>';
 		self::row_text( 'button_text', __( 'Button text', 'lgmw-sso-for-microsoft-entra' ), $app['button_text'], '', __( 'Sign in with Microsoft', 'lgmw-sso-for-microsoft-entra' ), __( 'Leave empty for the standard text.', 'lgmw-sso-for-microsoft-entra' ) );
 		self::row_check( 'select_account', __( 'Account selection', 'lgmw-sso-for-microsoft-entra' ), __( 'Always let people choose the Microsoft account', 'lgmw-sso-for-microsoft-entra' ), $app['select_account'], __( 'Useful on shared computers. Without it, Microsoft may sign in with the account that is already signed in.', 'lgmw-sso-for-microsoft-entra' ) );
+		if ( $network && ! get_site_option( 'add_new_users' ) ) {
+			self::row_check( 'create_users', __( 'New accounts', 'lgmw-sso-for-microsoft-entra' ), __( 'Sites may create accounts on first Microsoft sign-in', 'lgmw-sso-for-microsoft-entra' ), $app['create_users'], __( 'In this network, site administrators are not allowed to add new users. With this, sites that switch on "New accounts" may still create them for people of your organization.', 'lgmw-sso-for-microsoft-entra' ) );
+		}
 		echo '</table>';
 		submit_button( __( 'Save app registration', 'lgmw-sso-for-microsoft-entra' ) );
 		echo '</form>';
@@ -325,13 +350,27 @@ class LGMW_SSO_Admin {
 	}
 
 	private static function log_table() {
-		$log = array_reverse( LGMW_SSO_Log::all() );
+		$changes = array();
+		$signins = array();
+		foreach ( array_reverse( LGMW_SSO_Log::all() ) as $row ) {
+			if ( 'change' === LGMW_SSO_Log::kind( $row['e'] ) ) {
+				$changes[] = $row;
+			} else {
+				$signins[] = $row;
+			}
+		}
 		echo '<h2>' . esc_html__( 'Log', 'lgmw-sso-for-microsoft-entra' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'The last 50 entries each, kept for 90 days.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
+		self::log_rows( __( 'Links, roles and settings', 'lgmw-sso-for-microsoft-entra' ), $changes );
+		self::log_rows( __( 'Sign-ins', 'lgmw-sso-for-microsoft-entra' ), $signins );
+	}
+
+	private static function log_rows( $title, array $log ) {
+		echo '<h3>' . esc_html( $title ) . '</h3>';
 		if ( ! $log ) {
 			echo '<p>' . esc_html__( 'No entries yet.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 			return;
 		}
-		echo '<p class="description">' . esc_html__( 'Last 50 of up to 300 entries, kept for 90 days.', 'lgmw-sso-for-microsoft-entra' ) . '</p>';
 		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' . esc_html__( 'Time', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Event', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'User', 'lgmw-sso-for-microsoft-entra' ) . '</th><th>' . esc_html__( 'Detail', 'lgmw-sso-for-microsoft-entra' ) . '</th></tr></thead><tbody>';
 		foreach ( array_slice( $log, 0, 50 ) as $row ) {
 			$user = $row['u'] ? get_userdata( $row['u'] ) : null;
@@ -425,8 +464,11 @@ class LGMW_SSO_Admin {
 		$app['client_id']      = LGMW_SSO_Settings::is_guid( $client ) ? $client : ( '' === $client ? '' : $app['client_id'] );
 		$app['button_text']    = substr( sanitize_text_field( wp_unslash( $_POST['button_text'] ?? '' ) ), 0, 80 );
 		$app['select_account'] = ! empty( $_POST['select_account'] );
+		if ( $network && ! get_site_option( 'add_new_users' ) ) {
+			$app['create_users'] = ! empty( $_POST['create_users'] );
+		}
 		$expires               = sanitize_text_field( wp_unslash( $_POST['secret_expires'] ?? '' ) );
-		$app['secret_expires'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $expires ) ? $expires : '';
+		$app['secret_expires'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $expires ) ? $expires : '';
 		LGMW_SSO_Settings::save_app( $app );
 
 		if ( ! LGMW_SSO_Settings::secret_from_constant() ) {
@@ -453,6 +495,7 @@ class LGMW_SSO_Admin {
 		$roles = self::roles();
 		$s     = LGMW_SSO_Settings::site();
 		$invalid = false;
+		$locked  = $s['enabled'] && $s['block_password'];
 
 		$s['enabled']        = ! empty( $_POST['enabled'] );
 		$s['auto_create']    = ! empty( $_POST['auto_create'] );
@@ -531,6 +574,14 @@ class LGMW_SSO_Admin {
 		}
 
 		LGMW_SSO_Settings::save_site( $s );
+		if ( ! $locked && $s['enabled'] && $s['block_password'] ) {
+			// Sessions started with a password must not outlive the lock.
+			foreach ( get_users( array( 'fields' => 'ID', 'meta_key' => LGMW_SSO_Accounts::META_OID ) ) as $uid ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				if ( LGMW_SSO_Login::password_locked( (int) $uid ) ) {
+					WP_Session_Tokens::get_instance( (int) $uid )->destroy_all();
+				}
+			}
+		}
 		LGMW_SSO_Log::add( 'settings', get_current_user_id(), 'site' );
 		delete_transient( 'lgmw_sso_found_' . get_current_user_id() );
 

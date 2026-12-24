@@ -95,7 +95,7 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 }, 10, 3 );
 
 // ---- configuration -------------------------------------------------------------
-LGMW_SSO_Settings::save_app( array( 'tenant_id' => $tenant, 'client_id' => $client, 'button_text' => '', 'select_account' => true ) );
+LGMW_SSO_Settings::save_app( array( 'tenant_id' => $tenant, 'client_id' => $client, 'button_text' => '', 'select_account' => true, 'create_users' => true ) );
 LGMW_SSO_Settings::store_secret( 'test-secret-Ab~1' );
 $site = LGMW_SSO_Settings::site_defaults();
 $site['enabled'] = true;
@@ -186,7 +186,7 @@ function t_flow( $oid, $upn, $mode = 'login', array $data = array(), ?callable $
 	parse_str( (string) wp_parse_url( $auth, PHP_URL_QUERY ), $q );
 	$GLOBALS['t_last_auth'] = $q;
 	$GLOBALS['fake']['claims'] = t_base_claims( $oid, $upn, $q['nonce'] );
-	$_COOKIE[ LGMW_SSO_Login::COOKIE ] = $q['state'];
+	$GLOBALS['t_cookie'] = $_COOKIE[ LGMW_SSO_Login::COOKIE ]; // begin() puts it there, like a browser would
 	$_GET = array( 'action' => 'lgmw-sso', 'state' => $q['state'], 'code' => 'code-123' );
 	if ( $tweak ) {
 		$tweak();
@@ -324,10 +324,21 @@ t_site( array( 'groups' => array(), 'admin_by_group' => false, 'protected' => ar
 // 9. replay, cookie mismatch, cancel, token error
 $r = t_flow( $oid_sub, 'x@example.com' );
 wp_set_current_user( 0 );
-$_COOKIE[ LGMW_SSO_Login::COOKIE ] = $r['state'];
 $_GET = array( 'action' => 'lgmw-sso', 'state' => $r['state'], 'code' => 'code-123' );
 try { LGMW_SSO_Login::callback(); $red = null; } catch ( T_Redirect $e ) { $red = $e->getMessage(); }
-t( 'replay refused', null === $red && 'expired' === t_error() );
+t( 'replay refused, cookie is gone', null === $red && 'state' === t_error() );
+$sealed = LGMW_SSO_Settings::unseal( $GLOBALS['t_cookie'] );
+t( 'cookie holds the state, not readable', is_array( $sealed ) && $sealed['state'] === $r['state'] && false === strpos( $GLOBALS['t_cookie'], $r['state'] ) );
+t( 'cookie changed by hand is worthless', null === LGMW_SSO_Settings::unseal( substr( $GLOBALS['t_cookie'], 0, -4 ) . 'AAAA' ) );
+foreach ( array( 'expired' => array( 'until' => time() - 1 ), 'state' => array( 'blog' => 999999 ) ) as $want => $change ) {
+	$r = t_flow( $oid_sub, 'x@example.com', 'login', array(), function () use ( $change ) {
+		$_COOKIE[ LGMW_SSO_Login::COOKIE ] = LGMW_SSO_Settings::seal( array_merge( LGMW_SSO_Settings::unseal( $_COOKIE[ LGMW_SSO_Login::COOKIE ] ), $change ) );
+	} );
+	t( 'cookie check: ' . key( $change ), null === $r['redirect'] && $want === $r['error'] );
+}
+$r = t_flow( $oid_sub, 'x@example.com', 'login', array( 'redirect' => admin_url( '?' . str_repeat( 'a', 3000 ) ) ) );
+t( 'cookie stays under 4 KB', strlen( $GLOBALS['t_cookie'] ) < 3500 && null !== $r['redirect'] );
+wp_set_current_user( 0 );
 $r = t_flow( $oid_sub, 'x@example.com', 'login', array(), function () { $_COOKIE[ LGMW_SSO_Login::COOKIE ] = 'other'; } );
 t( 'cookie mismatch', null === $r['redirect'] && 'state' === $r['error'] );
 $r = t_flow( $oid_sub, 'x@example.com', 'login', array(), function () { unset( $_COOKIE[ LGMW_SSO_Login::COOKIE ] ); } );
@@ -392,6 +403,7 @@ if ( is_multisite() ) {
 	$other = (int) get_sites( array( 'number' => 1, 'site__not_in' => array( get_current_blog_id() ), 'fields' => 'ids' ) )[0];
 	switch_to_blog( $other );
 	try {
+		delete_option( LGMW_SSO_Settings::SITE );
 		$GLOBALS['t_ms_ready'] = LGMW_SSO_Settings::ready();
 		if ( LGMW_SSO_Settings::network_mode() ) {
 			LGMW_SSO_Settings::save_site( array_merge( LGMW_SSO_Settings::site_defaults(), array( 'enabled' => true ) ) );
@@ -411,14 +423,25 @@ if ( is_multisite() ) {
 	t( 'ms site disabled by default', false === $GLOBALS['t_ms_ready'] );
 }
 
-// 14. throttle
-for ( $i = 0; $i < 21; $i++ ) {
+// 14. throttle: only failures that cost a request to Microsoft
+for ( $i = 0; $i < 25; $i++ ) {
 	$_COOKIE[ LGMW_SSO_Login::COOKIE ] = 'a';
 	$_GET = array( 'action' => 'lgmw-sso', 'state' => 'b' );
 	LGMW_SSO_Login::callback();
 	$last_err = t_error();
 }
-t( 'throttled', 'throttled' === $last_err );
+t( 'requests without a state are not counted', 'state' === $last_err );
+t_site( array( 'auto_create' => false, 'link_email' => false ) );
+for ( $i = 0; $i < 25; $i++ ) {
+	$r = t_flow( '00000000-0000-0000-0000-0000000000ef', 'nobody@example.com' );
+}
+t( 'refusals after a valid sign-in are not counted', 'not_registered' === $r['error'] );
+$GLOBALS['fake']['token_fail'] = true;
+for ( $i = 0; $i < 21; $i++ ) {
+	$r = t_flow( $oid_sub, 'x@example.com' );
+}
+$GLOBALS['fake']['token_fail'] = false;
+t( 'throttled after refused codes', 'throttled' === $r['error'] );
 
 // ---- 15. regression tests for the pentest of 0.1.0 (20.12.2026) ----------------
 $m = new ReflectionMethod( 'LGMW_SSO_Login', 'ip_key' );
@@ -612,7 +635,7 @@ t( 'N4 extra role kept', in_array( 'lgmw_sso_test_extra', $roles, true ) && ! in
 wp_set_current_user( 0 );
 t_site( array( 'groups' => array() ) );
 
-// N2: state errors are throttled but not logged.
+// N2: state errors are not logged.
 delete_site_transient( $throttle_key );
 $before = count( LGMW_SSO_Log::all() );
 $_COOKIE[ LGMW_SSO_Login::COOKIE ] = 'a';
@@ -621,15 +644,14 @@ LGMW_SSO_Login::callback();
 t( 'N2 state error not logged', 'state' === t_error() && count( LGMW_SSO_Log::all() ) === $before );
 
 // N1: fixed window, later failures do not extend the lock.
+$GLOBALS['fake']['token_fail'] = true;
 for ( $i = 0; $i < 25; $i++ ) {
-	$_COOKIE[ LGMW_SSO_Login::COOKIE ] = 'a';
-	$_GET = array( 'action' => 'lgmw-sso', 'state' => 'b' );
-	LGMW_SSO_Login::callback();
-	t_error();
+	t_flow( $oid_sub, 'x@example.com' );
 	if ( 0 === $i ) {
 		$until = get_site_transient( $throttle_key )['until'];
 	}
 }
+$GLOBALS['fake']['token_fail'] = false;
 $v = get_site_transient( $throttle_key );
 t( 'N1 fixed window', is_array( $v ) && $v['until'] === $until && $v['n'] >= 20 );
 delete_site_transient( $throttle_key );
@@ -653,7 +675,308 @@ $r = t_flow( '00000000-0000-0000-0000-0000000000d1', 'lgmw-sso-test-link@example
 t( 'N5 self link mails', null !== $r['redirect'] && 1 === count( $GLOBALS['t_mails'] ) && 'lgmw-sso-test-link@example.com' === LGMW_SSO_Accounts::linked_upn( $u_link ) );
 wp_set_current_user( 0 );
 
+// ---- 16. 0.4.0 -------------------------------------------------------------------
+$oid4 = function ( $n ) {
+	return '00000000-0000-0000-0004-' . str_pad( (string) $n, 12, '0', STR_PAD_LEFT );
+};
+$session = function ( $id ) {
+	return wp_generate_auth_cookie( $id, time() + DAY_IN_SECONDS, 'logged_in', WP_Session_Tokens::get_instance( $id )->create( time() + DAY_IN_SECONDS ) );
+};
+$fresh = function ( array $changes ) {
+	LGMW_SSO_Settings::save_site( array_merge( LGMW_SSO_Settings::site_defaults(), array( 'enabled' => true ), $changes ) );
+	wp_set_current_user( 0 );
+};
+$GLOBALS['fake']['groups'] = array();
+
+// Linking by e-mail address ends every other access.
+$fresh( array( 'link_email' => true ) );
+$u = t_user( 'lgmw-sso-test-r1', 'lgmw-sso-test-r1@example.com', 'subscriber' );
+wp_set_password( 'Old-Pass-123', $u );
+$old = $session( $u );
+WP_Application_Passwords::create_new_application_password( $u, array( 'name' => 't' ) );
+$GLOBALS['t_mails'] = array();
+$r = t_flow( $oid4( 1 ), 'lgmw-sso-test-r1@example.com' );
+t( '04 linked and signed in', null !== $r['redirect'] && get_current_user_id() === $u );
+t( '04 old password void', ! wp_check_password( 'Old-Pass-123', get_userdata( $u )->user_pass, $u ) );
+t( '04 old session void', false === wp_validate_auth_cookie( $old, 'logged_in' ) );
+t( '04 application passwords gone', array() === WP_Application_Passwords::get_user_application_passwords( $u ) );
+t( '04 mail mentions the password', 1 === count( $GLOBALS['t_mails'] ) && false !== stripos( $GLOBALS['t_mails'][0]['message'], 'passwor' ) );
+$new_session = $session( $u );
+wp_set_current_user( 0 );
+$r = t_flow( $oid4( 1 ), 'lgmw-sso-test-r1@example.com' );
+t( '04 later sign-ins keep sessions', null !== $r['redirect'] && $u === wp_validate_auth_cookie( $new_session, 'logged_in' ) );
+
+// Self-changed address.
+$u = t_user( 'lgmw-sso-test-r2', 'lgmw-sso-test-r2@example.com', 'subscriber' );
+wp_set_current_user( $u );
+$req = new WP_REST_Request( 'POST', '/wp/v2/users/me' );
+$req->set_param( 'email', 'lgmw-sso-test-r2b@example.com' );
+rest_do_request( $req );
+clean_user_cache( $u );
+wp_set_current_user( 0 );
+$r = t_flow( $oid4( 2 ), 'lgmw-sso-test-r2b@example.com' );
+t( '04 self-changed address not linked', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+$u_boss = t_user( 'lgmw-sso-test-boss', 'lgmw-sso-test-boss@example.com', 'administrator' );
+if ( is_multisite() ) {
+	grant_super_admin( $u_boss );
+}
+wp_set_current_user( $u_boss );
+wp_update_user( array( 'ID' => $u, 'user_email' => 'lgmw-sso-test-r2c@example.com' ) );
+wp_set_current_user( 0 );
+$r = t_flow( $oid4( 2 ), 'lgmw-sso-test-r2c@example.com' );
+t( '04 address set by an administrator is linked', null !== $r['redirect'] && LGMW_SSO_Accounts::is_linked( $u ) );
+wp_set_current_user( 0 );
+
+// UPN and e-mail address of two accounts.
+$ua = t_user( 'lgmw-sso-test-r3', 'lgmw-sso-test-r3@example.com', 'subscriber' );
+$ub = t_user( 'lgmw-sso-test-r4', 'lgmw-sso-test-r4@example.com', 'subscriber' );
+$r  = t_flow( $oid4( 3 ), 'lgmw-sso-test-r3@example.com', 'login', array(), function () { $GLOBALS['fake']['claims']['email'] = 'lgmw-sso-test-r4@example.com'; $GLOBALS['fake']['claims']['xms_edov'] = true; } );
+t( '04 two accounts refused', 'email_conflict' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $ua ) && ! LGMW_SSO_Accounts::has_link( $ub ) );
+
+// A group that makes someone an administrator needs the switch as well.
+$rows = array( array( $ga, 'IT', 'administrator' ), array( $g1, 'Redaktion', 'editor' ) );
+$fresh( array( 'link_email' => true, 'admin_by_group' => true, 'groups' => $rows ) );
+$GLOBALS['fake']['groups'] = array( $ga );
+$r = t_flow( $oid4( 3 ), 'lgmw-sso-test-r3@example.com' );
+t( '04 admin group without switch not linked', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $ua ) );
+t_site( array( 'link_email_admins' => true ) );
+$r = t_flow( $oid4( 3 ), 'lgmw-sso-test-r3@example.com' );
+t( '04 admin group with switch linked', null !== $r['redirect'] && in_array( 'administrator', get_userdata( $ua )->roles, true ) );
+$GLOBALS['fake']['groups'] = array();
+
+// Administrators and protected accounts.
+$ua = t_user( 'lgmw-sso-test-r5', 'lgmw-sso-test-r5@example.com', 'administrator' );
+$ub = t_user( 'lgmw-sso-test-r6', 'lgmw-sso-test-r6@example.com', 'administrator' );
+$fresh( array( 'link_email' => true, 'link_email_admins' => true, 'protected' => array( $ub ), 'groups' => array( array( $g1, 'Redaktion', 'editor' ) ), 'no_group' => 'deny' ) );
+$r = t_flow( $oid4( 5 ), 'lgmw-sso-test-r5@example.com' );
+t( '04 administrator without a group not linked', 'no_group' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $ua ) );
+$GLOBALS['fake']['groups'] = array( $g1 );
+$GLOBALS['t_mails']        = array();
+$r = t_flow( $oid4( 5 ), 'lgmw-sso-test-r5@example.com' );
+t( '04 administrator with a group linked, role kept', null !== $r['redirect'] && in_array( 'administrator', get_userdata( $ua )->roles, true ) );
+t( '04 site address told about it', in_array( get_option( 'admin_email' ), array_column( $GLOBALS['t_mails'], 'to' ), true ) && 2 === count( $GLOBALS['t_mails'] ) );
+wp_set_current_user( 0 );
+$r = t_flow( $oid4( 6 ), 'lgmw-sso-test-r6@example.com' );
+t( '04 protected account never linked', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $ub ) );
+LGMW_SSO_Accounts::unlink( $ua );
+$r = t_flow( $oid4( 5 ), 'lgmw-sso-test-r5@example.com' );
+t( '04 removed link does not come back', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $ua ) );
+LGMW_SSO_Accounts::link( $ua, $oid4( 5 ), $tenant, 'self' );
+t( '04 linking again clears the note', '' === get_user_meta( $ua, 'lgmw_sso_manual', true ) );
+$GLOBALS['fake']['groups'] = array();
+
+// Former tenant: not locked, but not taken over by e-mail either.
+$ua = t_user( 'lgmw-sso-test-r7', 'lgmw-sso-test-r7@example.com', 'subscriber' );
+LGMW_SSO_Accounts::link( $ua, $oid4( 7 ), '99999999-2222-3333-4444-555555555555', 'test' );
+$fresh( array( 'link_email' => true, 'block_password' => true ) );
+t( '04 link to a former tenant does not lock', ! LGMW_SSO_Accounts::is_linked( $ua ) && ! LGMW_SSO_Login::password_locked( $ua ) );
+$r = t_flow( $oid4( 8 ), 'lgmw-sso-test-r7@example.com' );
+t( '04 link to a former tenant not replaced by e-mail', 'not_registered' === $r['error'] && $oid4( 7 ) === get_user_meta( $ua, 'lgmw_sso_oid', true ) );
+
+// Filter before anything is created.
+$fresh( array( 'auto_create' => true ) );
+$asked = array();
+$deny  = function ( $allow, $user ) use ( &$asked ) {
+	$asked[] = $user->ID;
+	return new WP_Error( 'x', 'no' );
+};
+add_filter( 'lgmw_sso_allow_login', $deny, 10, 2 );
+$r = t_flow( $oid4( 9 ), 'lgmw-sso-test-r9@example.com' );
+remove_filter( 'lgmw_sso_allow_login', $deny, 10 );
+t( '04 filter refuses new account', 'no_site_access' === $r['error'] && array( 0 ) === $asked && ! email_exists( 'lgmw-sso-test-r9@example.com' ) );
+
+// Networks decide about new users.
+if ( is_multisite() ) {
+	$app   = LGMW_SSO_Settings::app();
+	$setting = get_site_option( 'add_new_users' );
+	update_site_option( 'add_new_users', 0 );
+	LGMW_SSO_Settings::save_app( array_merge( $app, array( 'create_users' => false ) ) );
+	$r = t_flow( $oid4( 9 ), 'lgmw-sso-test-r9@example.com' );
+	t( '04 network does not allow new users', 'not_registered' === $r['error'] && ! email_exists( 'lgmw-sso-test-r9@example.com' ) );
+	update_site_option( 'add_new_users', 1 );
+	t( '04 network setting allows it', LGMW_SSO_Accounts::creation_allowed() );
+	update_site_option( 'add_new_users', $setting );
+	LGMW_SSO_Settings::save_app( $app );
+}
+$r = t_flow( $oid4( 9 ), 'lgmw-sso-test-r9@example.com' );
+t( '04 new account created', null !== $r['redirect'] && email_exists( 'lgmw-sso-test-r9@example.com' ) );
+$r = t_flow( $oid4( 10 ), 'lgmw-sso-test-r9@example.com' );
+$d = array_column( LGMW_SSO_Log::all(), 'd' );
+t( '04 log names the account that has the address', 'email_exists' === $r['error'] && false !== strpos( end( $d ), ':' . email_exists( 'lgmw-sso-test-r9@example.com' ) ) );
+wp_set_current_user( 0 );
+
+// Joining a site.
+if ( is_multisite() ) {
+	$u = t_user( 'lgmw-sso-test-j1', 'lgmw-sso-test-j1@example.com', 'subscriber' );
+	LGMW_SSO_Accounts::link( $u, $oid4( 11 ), $tenant, 'test' );
+	remove_user_from_blog( $u, get_current_blog_id() );
+	clean_user_cache( $u );
+	$fresh( array( 'groups' => array( array( $g1, 'Redaktion', 'editor' ) ), 'default_role' => 'author' ) );
+	$r = t_flow( $oid4( 11 ), 'x@example.com' );
+	t( '04 no group, no joining', 'no_site_access' === $r['error'] && ! is_user_member_of_blog( $u ) );
+	$no = function () {
+		return new WP_Error( 'x', 'no' );
+	};
+	$GLOBALS['fake']['groups'] = array( $g1 );
+	add_filter( 'can_add_user_to_blog', $no );
+	$r = t_flow( $oid4( 11 ), 'x@example.com' );
+	remove_filter( 'can_add_user_to_blog', $no );
+	t( '04 joining refused by another plugin', 'no_site_access' === $r['error'] && 0 === get_current_user_id() );
+	$r = t_flow( $oid4( 11 ), 'x@example.com' );
+	t( '04 group joins', null !== $r['redirect'] && in_array( 'editor', get_userdata( $u )->roles, true ) );
+	$GLOBALS['fake']['groups'] = array();
+}
+
+// Password lock counts in the whole network.
+$u = t_user( 'lgmw-sso-test-n1', 'lgmw-sso-test-n1@example.com', 'editor' );
+LGMW_SSO_Accounts::link( $u, $oid4( 12 ), $tenant, 'test' );
+$fresh( array( 'block_password' => true ) );
+if ( LGMW_SSO_Settings::network_mode() ) {
+	switch_to_blog( $other );
+	try {
+		$there = array( LGMW_SSO_Login::password_locked( $u ), apply_filters( 'allow_password_reset', true, $u ) );
+	} finally {
+		restore_current_blog();
+	}
+	t( '04 locked on other sites too', array( true, false ) === $there );
+	t( '04 super admin not locked', ! LGMW_SSO_Login::password_locked( $u_boss ) );
+}
+t_site( array( 'protected' => array( $u ) ) );
+t( '04 protected account not locked', ! LGMW_SSO_Login::password_locked( $u ) );
+t_site( array( 'protected' => array() ) );
+
+// Same answer for locked and unknown accounts.
+$say = function ( $x ) {
+	$x = apply_filters( 'wp_login_errors', $x, '' );
+	return wp_strip_all_tags( implode( '|', $x->get_error_messages() ) );
+};
+$texts = array(
+	$say( new WP_Error( 'lgmw_sso_password_blocked', 'a' ) ),
+	$say( new WP_Error( 'invalid_username', 'b' ) ),
+	$say( new WP_Error( 'incorrect_password', 'c' ) ),
+	$say( new WP_Error( 'invalid_email', 'd' ) ),
+);
+t( '04 same text on the login page', 1 === count( array_unique( $texts ) ) && '' !== $texts[0] );
+t( '04 other errors stay', 'e' === $say( new WP_Error( 'empty_password', 'e' ) ) );
+t( '04 same text for reset', $say( retrieve_password( 'lgmw-sso-test-n1' ) ) === $say( retrieve_password( 'lgmw-sso-test-nobody' ) ) );
+$page               = $GLOBALS['pagenow'] ?? null;
+$GLOBALS['pagenow'] = 'wp-login.php';
+try { LGMW_SSO_Login::same_answer_reset( new WP_Error( 'no_password_reset', 'x' ) ); $to = ''; } catch ( T_Redirect $e ) { $to = $e->getMessage(); }
+t( '04 reset ends on the usual page', false !== strpos( $to, 'checkemail=confirm' ) );
+$GLOBALS['pagenow'] = $page;
+
+// A locked person cannot remove the link; an administrator can.
+$post = function ( $id ) {
+	$_GET  = array();
+	$_POST = $_REQUEST = array( 'user' => $id, '_wpnonce' => wp_create_nonce( 'lgmw_sso_unlink_' . $id ) );
+	try { LGMW_SSO_Profile::unlink(); $to = ''; } catch ( T_Redirect $e ) { $to = $e->getMessage(); }
+	$_POST = $_REQUEST = array();
+	return $to;
+};
+wp_set_current_user( $u );
+t( '04 locked person keeps the link', false !== strpos( $post( $u ), 'lgmw-sso=locked' ) && LGMW_SSO_Accounts::is_linked( $u ) );
+wp_set_current_user( $u_boss );
+t( '04 administrator removes it', false !== strpos( $post( $u ), 'lgmw-sso=unlinked' ) && ! LGMW_SSO_Accounts::has_link( $u ) );
+
+// Switching the lock on ends sessions of linked accounts.
+LGMW_SSO_Accounts::link( $u, $oid4( 12 ), $tenant, 'test' );
+$fresh( array() );
+$s1 = $session( $u );
+$s2 = $session( $u_boss );
+wp_set_current_user( $u_boss );
+$_REQUEST = $_POST = array( '_wpnonce' => wp_create_nonce( 'lgmw_sso_save_site' ), 'enabled' => '1', 'block_password' => '1', 'default_role' => 'subscriber', 'no_group' => 'default' );
+try { LGMW_SSO_Admin::save_site(); } catch ( T_Redirect $e ) { unset( $e ); }
+$_REQUEST = $_POST = array();
+t( '04 lock ends sessions of locked accounts only', false === wp_validate_auth_cookie( $s1, 'logged_in' ) && $u_boss === wp_validate_auth_cookie( $s2, 'logged_in' ) );
+
+// Pause after five wrong passwords when linking.
+$fresh( array() );
+$u = t_user( 'lgmw-sso-test-p1', 'lgmw-sso-test-p1@example.com', 'subscriber' );
+wp_set_password( 'Link-Pass-987', $u );
+$failed = did_action( 'wp_login_failed' );
+$try    = function ( $pass ) use ( $u ) {
+	wp_set_current_user( $u );
+	$_REQUEST = $_POST = array( '_lgmw_sso_link' => wp_create_nonce( 'lgmw_sso_link' ), 'lgmw_sso_pass' => $pass );
+	try { LGMW_SSO_Profile::link(); $to = ''; } catch ( T_Redirect $e ) { $to = $e->getMessage(); }
+	$_REQUEST = $_POST = array();
+	return $to;
+};
+for ( $i = 0; $i < 5; $i++ ) {
+	$to = $try( 'falsch' );
+}
+t( '04 five tries reported', false !== strpos( $to, 'badpass' ) && 5 === did_action( 'wp_login_failed' ) - $failed );
+t( '04 then a pause, even for the right password', false !== strpos( $try( 'Link-Pass-987' ), 'lgmw-sso=wait' ) );
+delete_site_transient( 'lgmw_sso_p_' . $u );
+t( '04 works again afterwards', 0 === strpos( $try( 'Link-Pass-987' ), 'https://login.microsoftonline.com/' ) );
+wp_set_current_user( 0 );
+
+// Roles that can change the code are administrator roles; other plugins can add capabilities.
+add_role( 'lgmw_sso_test_tech', 'Test Tech', array( 'read' => true, 'edit_plugins' => true ) );
+add_role( 'lgmw_sso_test_lead', 'Test Lead', array( 'read' => true, 'lgmw_sso_test_cap' => true ) );
+t( '04 edit_plugins is an administrator capability', LGMW_SSO_Accounts::is_admin_role( 'lgmw_sso_test_tech' ) && ! LGMW_SSO_Accounts::is_admin_role( 'editor' ) );
+$caps = function ( $list ) {
+	$list[] = 'lgmw_sso_test_cap';
+	return $list;
+};
+$before = LGMW_SSO_Accounts::is_admin_role( 'lgmw_sso_test_lead' );
+add_filter( 'lgmw_sso_admin_caps', $caps );
+t( '04 capability added by filter', ! $before && LGMW_SSO_Accounts::is_admin_role( 'lgmw_sso_test_lead' ) );
+remove_filter( 'lgmw_sso_admin_caps', $caps );
+
+// Last administrator on a site with many accounts.
+$cap = $wpdb->get_blog_prefix() . 'capabilities';
+for ( $i = 0; $i < 201; $i++ ) {
+	$n = sprintf( '0-lgmw-sso-test-%03d', $i );
+	$wpdb->insert( $wpdb->users, array( 'user_login' => $n, 'user_pass' => '!', 'user_nicename' => $n, 'user_email' => $n . '@example.com', 'user_registered' => '2026-01-01 00:00:00', 'display_name' => $n ) );
+	$wpdb->insert( $wpdb->usermeta, array( 'user_id' => $wpdb->insert_id, 'meta_key' => $cap, 'meta_value' => 'a:1:{s:10:"subscriber";b:1;}' ) );
+}
+t( '04 other administrators found among many accounts', ! LGMW_SSO_Accounts::last_admin( $u_admin ) );
+
+// Log: failures do not push out changes. Nothing is written when the button is clicked.
+LGMW_SSO_Log::add( 'role', 1, 'MARKER' );
+for ( $i = 0; $i < 210; $i++ ) {
+	LGMW_SSO_Log::add( 'error', 0, 'x' . $i );
+}
+$log   = LGMW_SSO_Log::all();
+$kinds = array_count_values( array_map( array( 'LGMW_SSO_Log', 'kind' ), array_column( $log, 'e' ) ) );
+t( '04 log keeps changes', in_array( 'MARKER', array_column( $log, 'd' ), true ) && LGMW_SSO_Log::MAX === $kinds['failure'] );
+t( '04 log keeps the order', array_column( $log, 't' ) === ( function ( $t ) { sort( $t ); return $t; } )( array_column( $log, 't' ) ) );
+try { LGMW_SSO_Login::begin( 'login' ); } catch ( T_Redirect $e ) { unset( $e ); }
+t( '04 start writes nothing', 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%lgmw\\_sso\\_s\\_%'" ) );
+
+// One IPv6 network counts as one address, IPv4 stays separate.
+$key = function ( $ip ) use ( $m ) {
+	$_SERVER['REMOTE_ADDR'] = $ip;
+	return $m->invoke( null );
+};
+$ip = $_SERVER['REMOTE_ADDR'] ?? null;
+t( '04 IPv6 /64', $key( '2001:db8::1' ) === $key( '2001:db8::ffff:1' ) && $key( '2001:db8::1' ) !== $key( '2001:db8:0:1::1' ) );
+t( '04 IPv4', $key( '192.0.2.1' ) !== $key( '192.0.2.2' ) && $key( '::ffff:192.0.2.1' ) === $key( '192.0.2.1' ) );
+$_SERVER['REMOTE_ADDR'] = $ip;
+
+// Redirect URI change, privacy tools, GUID with a line break.
+LGMW_SSO_Settings::remember_redirect_uri();
+$none = LGMW_SSO_Settings::former_redirect_uri();
+$move = function ( $url ) {
+	return str_replace( 'wp-login.php', 'anmelden/', $url );
+};
+add_filter( 'site_url', $move );
+$gone = LGMW_SSO_Settings::former_redirect_uri();
+remove_filter( 'site_url', $move );
+t( '04 changed redirect URI noticed', '' === $none && false !== strpos( $gone, 'wp-login.php' ) );
+if ( ! class_exists( 'LGMW_SSO_Privacy' ) ) {
+	require_once LGMW_SSO_DIR . 'includes/class-lgmw-sso-privacy.php';
+}
+$u = t_user( 'lgmw-sso-test-d1', 'lgmw-sso-test-d1@example.com', 'subscriber' );
+LGMW_SSO_Accounts::link( $u, $oid4( 13 ), $tenant, 'test', 'd1@example.com' );
+$ex = LGMW_SSO_Privacy::export( 'lgmw-sso-test-d1@example.com' );
+$er = LGMW_SSO_Privacy::erase( 'lgmw-sso-test-d1@example.com' );
+t( '04 privacy export and erasure', 'd1@example.com' === $ex['data'][0]['data'][0]['value'] && $er['items_removed'] && ! LGMW_SSO_Accounts::has_link( $u ) );
+t( '04 GUID with line break refused', ! LGMW_SSO_Settings::is_guid( $tenant . "\n" ) );
+
 // login screen button
+$_REQUEST = array( 'redirect_to' => array( 'x' ) );
+t( '04 redirect_to as a list', false !== strpos( LGMW_SSO_Login::button( '' ), 'action=lgmw-sso-start' ) );
 $_REQUEST = array();
 t( 'button shown', false !== strpos( LGMW_SSO_Login::button( '' ), 'action=lgmw-sso-start' ) );
 $_REQUEST = array( 'redirect_to' => 'https://evil.example.org/' );
