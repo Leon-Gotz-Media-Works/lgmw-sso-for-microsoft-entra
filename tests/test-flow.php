@@ -711,8 +711,11 @@ $u = t_user( 'lgmw-sso-test-r2', 'lgmw-sso-test-r2@example.com', 'subscriber' );
 wp_set_current_user( $u );
 $req = new WP_REST_Request( 'POST', '/wp/v2/users/me' );
 $req->set_param( 'email', 'lgmw-sso-test-r2b@example.com' );
+// Other plugins may refuse this request. Without them the address really changes.
+remove_all_filters( 'rest_request_before_callbacks' );
 rest_do_request( $req );
 clean_user_cache( $u );
+t( '04 address changed over REST, noted', 'lgmw-sso-test-r2b@example.com' === get_userdata( $u )->user_email && 'own_email' === get_user_meta( $u, 'lgmw_sso_manual', true ) );
 wp_set_current_user( 0 );
 $r = t_flow( $oid4( 2 ), 'lgmw-sso-test-r2b@example.com' );
 t( '04 self-changed address not linked', 'not_registered' === $r['error'] && ! LGMW_SSO_Accounts::has_link( $u ) );
